@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng thuật toán Mảng – Trang chủ</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d6d9de;
+      --ink: #1d2330;
+      --quiet: #5c6475;
+      --accent: #2f6fdb;
+      --accent-soft: #e6eefc;
+      --req-bg: #eef4ff;
+      --req-bd: #93b5f7;
+      --req-ink: #1e4ea8;
+      --opt-bg: #f3f4f6;
+      --opt-bd: #cbd2dc;
+      --opt-ink: #4b5563;
+      --radius: 10px;
+      --font: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #15181e;
+        --panel: #1d2129;
+        --line: #353b47;
+        --ink: #e8ebf1;
+        --quiet: #a3abba;
+        --accent: #6b9bff;
+        --accent-soft: #233150;
+        --req-bg: #1e2d4a;
+        --req-bd: #3b63a8;
+        --req-ink: #9ec0ff;
+        --opt-bg: #262b35;
+        --opt-bd: #444c5c;
+        --opt-ink: #b6becd;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 var(--font);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .btn-login {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--quiet);
+    }
+
+    .group-block {
+      margin-bottom: 24px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .lesson-card.ready {
+      border-color: var(--accent);
+    }
+
+    .lesson-card.ready:hover {
+      background: var(--accent-soft);
+    }
+
+    .lesson-card.locked {
+      opacity: 0.72;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid;
+      font-weight: 600;
+    }
+
+    .badge-req {
+      background: var(--req-bg);
+      border-color: var(--req-bd);
+      color: var(--req-ink);
+    }
+
+    .badge-opt {
+      background: var(--opt-bg);
+      border-color: var(--opt-bd);
+      color: var(--opt-ink);
+    }
+
+    .status { color: var(--quiet); }
+
+    .lesson-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .cta {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">Mô phỏng thuật toán Mảng</a>
+    <button class="btn-login" id="btnLogin" type="button">Đăng nhập</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Lộ trình 9 bài</h1>
+      <p>Bấm vào bài <strong>đã có</strong> để mở khu vực học.</p>
+    </section>
+
+    <div id="roadmapSections"></div>
+  </main>
+
+  <script>
+    const LESSONS = [
+      { id: 1, title: "1. Mảng", group: "Bắt buộc", href: null },
+      { id: 2, title: "2. Sắp xếp", group: "Bắt buộc", href: "./modules/sap-xep/" },
+      { id: 3, title: "3. Tìm kiếm", group: "Bắt buộc", href: null },
+      { id: 4, title: "4. Đệ quy", group: "Bắt buộc", href: null },
+      { id: 5, title: "5. Chia để trị", group: "Nên có", href: null },
+      { id: 6, title: "6. Cây nhị phân", group: "Nên có", href: null },
+      { id: 7, title: "7. Đồ thị & Mê cung", group: "Nên có", href: null },
+      { id: 8, title: "8. Ngăn xếp", group: "Nên có", href: null },
+      { id: 9, title: "9. Hàng đợi", group: "Nên có", href: null }
+    ];
+
+    const GROUPS = [
+      { name: "Bắt buộc", badgeClass: "badge-req" },
+      { name: "Nên có", badgeClass: "badge-opt" }
+    ];
+
+    const sectionsRoot = document.getElementById("roadmapSections");
+    const sortedLessons = [...LESSONS].sort((a, b) => a.id - b.id);
+
+    GROUPS.forEach((groupInfo) => {
+      const items = sortedLessons.filter((item) => item.group === groupInfo.name);
+      const section = document.createElement("section");
+      section.className = "group-block";
+
+      const header = document.createElement("div");
+      header.className = "group-header";
+      header.innerHTML = `
+        <h2 class="group-title">${groupInfo.name}</h2>
+        <span class="badge ${groupInfo.badgeClass}">${items.length} bài</span>
+      `;
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      items.forEach((item) => {
+        const isReady = Boolean(item.href);
+        const card = document.createElement(isReady ? "a" : "div");
+        card.className = `lesson-card ${isReady ? "ready" : "locked"}`;
+        if (isReady) {
+          card.href = item.href;
+        }
+
+        card.innerHTML = `
+          <div class="meta">
+            <span class="badge ${groupInfo.badgeClass}">${item.group}</span>
+            <span class="status">${isReady ? "Đã có • Bấm để học" : "Sắp có"}</span>
+          </div>
+          <h3 class="lesson-title">${item.title}</h3>
+          <div class="cta">${isReady ? "Vào học →" : "Đang cập nhật"}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      sectionsRoot.appendChild(section);
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      alert("Chức năng Đăng nhập đang được kết nối.");
+    });
+  </script>
+</body>
+</html>
