@@ -6,62 +6,52 @@
   <title>Mô phỏng thuật toán Mảng – Trang chủ</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --panel: #ffffff;
-      --line: #d6d9de;
-      --ink: #1d2330;
-      --quiet: #5c6475;
-      --accent: #2f6fdb;
-      --accent-soft: #e6eefc;
-      --req-bg: #eef4ff;
-      --req-bd: #93b5f7;
-      --req-ink: #1e4ea8;
-      --opt-bg: #f3f4f6;
-      --opt-bd: #cbd2dc;
-      --opt-ink: #4b5563;
-      --radius: 10px;
+      --bg: #0b141f;
+      --bg-grid: rgba(24, 179, 185, 0.05);
+      --topbar-bg: #091019;
+      --panel: #122130;
+      --line: rgba(255, 255, 255, 0.12);
+      --ink: #f8fafc;
+      --quiet: #94a3b8;
+      --accent: #18b3b9;
+      --accent-soft: rgba(24, 179, 185, 0.16);
+      --req-bg: rgba(24, 179, 185, 0.15);
+      --req-bd: rgba(24, 179, 185, 0.45);
+      --req-ink: #5eead4;
+      --opt-bg: rgba(148, 163, 184, 0.12);
+      --opt-bd: rgba(148, 163, 184, 0.3);
+      --opt-ink: #cbd5e1;
+      --radius: 12px;
       --font: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #15181e;
-        --panel: #1d2129;
-        --line: #353b47;
-        --ink: #e8ebf1;
-        --quiet: #a3abba;
-        --accent: #6b9bff;
-        --accent-soft: #233150;
-        --req-bg: #1e2d4a;
-        --req-bd: #3b63a8;
-        --req-ink: #9ec0ff;
-        --opt-bg: #262b35;
-        --opt-bd: #444c5c;
-        --opt-ink: #b6becd;
-      }
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 40px 40px;
       color: var(--ink);
       font: 15px/1.5 var(--font);
     }
 
     a { color: inherit; text-decoration: none; }
 
-    /* Thanh tựa đề "Mô phỏng thuật toán Mảng": xanh dương đậm, chữ trắng */
+    /* Thanh điều hướng trên cùng */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 12px 20px;
-      background: #1e3a8a;
-      border-bottom: 1px solid #172554;
-      color: #ffffff;
+      padding: 14px 32px;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
     .brand {
@@ -70,91 +60,143 @@
       color: #ffffff;
     }
 
-    /* Ô đăng nhập: màu đỏ */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
     .btn-login {
-      background: #dc2626;
-      color: #ffffff;
-      border: 1px solid #b91c1c;
+      background: rgba(24, 179, 185, 0.18);
+      color: #5eead4;
+      border: 1px solid rgba(24, 179, 185, 0.55);
       border-radius: 8px;
-      padding: 7px 14px;
+      padding: 7px 16px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .btn-login:hover {
-      background: #b91c1c;
+      background: var(--accent);
+      color: #062126;
     }
 
     .container {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 20px;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
     }
 
-    /* Khung lộ trình 9 bài: xanh dương nhạt */
+    /* Khu vực tiêu đề trung tâm */
     .hero {
-      background: #dbeafe;
-      border: 1px solid #93c5fd;
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-      color: #1e293b;
+      text-align: center;
+      padding: 48px 20px 40px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(24, 179, 185, 0.1);
+      border: 1px solid rgba(24, 179, 185, 0.35);
+      color: #99f6e4;
+      font-size: 13px;
+      margin-bottom: 16px;
     }
 
     .hero h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      color: #1e3a8a;
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4.2vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent);
     }
 
     .hero p {
       margin: 0;
-      color: #334155;
+      color: var(--quiet);
+      font-size: 15px;
     }
 
+    .hero p strong {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Các nhóm lộ trình */
     .group-block {
-      margin-bottom: 24px;
+      margin-bottom: 32px;
     }
 
     .group-header {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .group-title {
       margin: 0;
       font-size: 18px;
+      color: #f8fafc;
+    }
+
+    .group-count {
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--quiet);
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
     }
 
     .lesson-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--panel);
+      gap: 14px;
+      background: linear-gradient(160deg, #16283a 0%, #0f1c29 100%);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 16px 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .lesson-card.ready {
-      border-color: var(--accent);
+      background: linear-gradient(160deg, #153944 0%, #0e242c 100%);
+      border-color: #2dd4bf;
+      box-shadow: 0 0 22px rgba(24, 179, 185, 0.22);
     }
 
     .lesson-card.ready:hover {
-      background: var(--accent-soft);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 28px rgba(24, 179, 185, 0.35);
     }
 
     .lesson-card.locked {
-      opacity: 0.72;
+      opacity: 0.85;
     }
 
     .meta {
@@ -166,7 +208,7 @@
     }
 
     .badge {
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid;
       font-weight: 600;
@@ -184,30 +226,51 @@
       color: var(--opt-ink);
     }
 
-    .status { color: var(--quiet); }
+    .status {
+      color: var(--quiet);
+    }
+
+    .lesson-card.ready .status {
+      color: #cbd5e1;
+    }
 
     .lesson-title {
       font-size: 16px;
       font-weight: 700;
       margin: 0;
+      color: #ffffff;
     }
 
     .cta {
       font-size: 13px;
       font-weight: 600;
-      color: var(--accent);
+      color: #38bdf8;
+    }
+
+    .lesson-card.ready .cta {
+      color: #2dd4bf;
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .topbar { padding: 12px 16px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./">Mô phỏng thuật toán Mảng</a>
+    <nav class="nav-links">
+      <a href="#bat-buoc">Bắt buộc</a>
+      <a href="#nen-co">Nên có</a>
+    </nav>
     <button class="btn-login" id="btnLogin" type="button">Đăng nhập</button>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>Lộ trình 9 bài</h1>
+      <div class="hero-pill">Nền tảng học Cấu trúc dữ liệu & Thuật toán trực quan</div>
+      <h1>Lộ trình 9 bài<br>Mô phỏng thuật toán</h1>
       <p>Bấm vào bài <strong>đã có</strong> để mở khu vực học.</p>
     </section>
 
@@ -228,8 +291,8 @@
     ];
 
     const GROUPS = [
-      { name: "Bắt buộc", badgeClass: "badge-req" },
-      { name: "Nên có", badgeClass: "badge-opt" }
+      { id: "bat-buoc", name: "Bắt buộc", badgeClass: "badge-req" },
+      { id: "nen-co", name: "Nên có", badgeClass: "badge-opt" }
     ];
 
     const sectionsRoot = document.getElementById("roadmapSections");
@@ -239,12 +302,13 @@
       const items = sortedLessons.filter((item) => item.group === groupInfo.name);
       const section = document.createElement("section");
       section.className = "group-block";
+      section.id = groupInfo.id;
 
       const header = document.createElement("div");
       header.className = "group-header";
       header.innerHTML = `
         <h2 class="group-title">${groupInfo.name}</h2>
-        <span class="badge ${groupInfo.badgeClass}">${items.length} bài</span>
+        <span class="group-count">${items.length} bài</span>
       `;
       section.appendChild(header);
 
