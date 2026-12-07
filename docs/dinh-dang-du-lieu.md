@@ -30,13 +30,13 @@ Tên các trường giữ giống demo Sắp xếp để không phải sửa l�
 | compare | mảng chỉ số | có | Các ô đang được so sánh (màu vàng, viền đậm) |
 | swap | mảng chỉ số | có | Các ô đang đổi chỗ hoặc được ghi giá trị (màu đỏ, viền nét đứt) |
 | done | mảng chỉ số | có | Các ô đã đúng vị trí (màu xanh lá, có dấu ✓) |
-| ptr | đối tượng tên - chỉ số | không | Con trỏ vẽ dưới ô, ví dụ {"left": 0, "mid": 3, "right": 6}. Hai con trỏ trùng ô thì gộp tên; chỉ số ngoài 0..n−1 (ví dụ j = −1) thì không vẽ // Hạnh: câu sau ví dụ |
-| vars | đối tượng tên - giá trị | có | Giá trị các biến hiện ở bảng biến, ví dụ {"i": 0, "j": 2}. Bước chưa có biến nào thì ghi {} // Hạnh: câu sau ví dụ |
-| line | số nguyên | có | Dòng mã giả đang chạy, đếm từ 0 và phải nhỏ hơn số dòng mã giả của thuật toán; ghi -1 nếu không tô dòng nào (bước mở đầu) // Hạnh: thêm điều kiện nhỏ hơn số dòng mã giả và ghi chú bước mở đầu |
+| ptr | đối tượng tên - chỉ số | không | Con trỏ vẽ dưới ô, ví dụ {"left": 0, "mid": 3, "right": 6}. Hai con trỏ trùng ô thì gộp tên; chỉ số ngoài 0..n−1 (ví dụ j = −1) thì không vẽ |
+| vars | đối tượng tên - giá trị | có | Giá trị các biến hiện ở bảng biến, ví dụ {"i": 0, "j": 2}. Bước chưa có biến nào thì ghi {} |
+| line | số nguyên | có | Dòng mã giả đang chạy, đếm từ 0 và phải nhỏ hơn số dòng mã giả của thuật toán; ghi -1 nếu không tô dòng nào (bước mở đầu) |
 | explain | chuỗi | có | Câu giải thích của bước |
 | cmp, sw | số nguyên | không | Số phép so sánh và số lần đổi chỗ (hoặc dịch) tính đến bước này |
-| anim | "swap" hoặc null | không | Có chạy hiệu ứng trượt khi chuyển sang bước này hay không. Bước ghi giá trị (như dịch phần tử của sắp xếp chèn) để null // Hạnh: câu sau dấu chấm |
-| ids | mảng số | không | Mã của từng ô, chỉ dùng trong code để làm hiệu ứng trượt. Khi đổi chỗ thì mã đi theo giá trị; khi ghi giá trị mới vào ô thì cấp mã mới // Hạnh: câu sau dấu chấm |
+| anim | "swap" hoặc null | không | Có chạy hiệu ứng trượt khi chuyển sang bước này hay không. Bước ghi giá trị (như dịch phần tử của sắp xếp chèn) để null |
+| ids | mảng số | không | Mã của từng ô, chỉ dùng trong code để làm hiệu ứng trượt. Khi đổi chỗ thì mã đi theo giá trị; khi ghi giá trị mới vào ô thì cấp mã mới |
 
 Ô không có trong compare, swap và done là ô chưa xét (màu xám). Nếu một ô có trong nhiều trường thì ưu tiên swap trước, rồi đến compare, cuối cùng là done.
 
@@ -56,7 +56,7 @@ Ví dụ một bước của sắp xếp nổi bọt:
 
 ### Cách viết câu giải thích (explain)
 
-1. Mỗi bước viết một câu, khoảng 25 chữ trở xuống. Riêng bước mở đầu, bước kết thúc và bước đặt x vào chỗ trống (sắp xếp chèn) được viết hai câu ngắn, tổng vẫn không quá 25 chữ. // Hạnh: câu sau "khoảng 25 chữ trở xuống"
+1. Mỗi bước viết một câu, khoảng 25 chữ trở xuống. Riêng bước mở đầu, bước kết thúc và bước đặt x vào chỗ trống (sắp xếp chèn) được viết hai câu ngắn, tổng vẫn không quá 25 chữ.
 2. Ghi giá trị cụ thể đang xét, ví dụ A[1]=5.
 3. Nói luôn kết quả và lý do trong câu, ví dụ "5 > 3 nên đổi chỗ".
 4. Chỉ dùng tên biến có trong mã giả của bài và dùng thuật ngữ giống SGK.
@@ -100,6 +100,10 @@ Dạng bước cho các bài có cây (Đệ quy, Chia để trị, Cây nhị p
 Giải thích một số trường:
 
 - level ghi bat-buoc hoặc nen-co.
+- Mỗi thuật toán cần có pseudocode (mã giả) hoặc python (code Python theo SGK), hoặc cả hai. Bài Sắp xếp có cả hai; bài Mảng và Tìm kiếm chỉ dùng Python. // Hạnh thêm 07/12: theo PR #5, bài Mảng và Tìm kiếm chuyển sang Python nên pseudocode không còn bắt buộc
+- python là danh sách các dòng code, mỗi dòng một chuỗi, thụt dòng bằng 4 dấu cách; tên hàm và tên biến theo SGK. // Hạnh thêm 07/12
+- note là ghi chú ngắn của một thuật toán (nguồn SGK, điều kiện áp dụng). status ghi bai-tap-tu-thuc-hien cho thuật toán chỉ là bài tập, SGK chưa có lời giải. // Hạnh thêm 07/12
+- defaultInput có thể đặt riêng cho từng thuật toán (thay cho defaultInput của bài). Với tìm kiếm ghi dạng {"array": [...], "key": số}. // Hạnh thêm 07/12
 - line trong mỗi bước chỉ vào dòng của pseudocode thuộc cùng thuật toán. Vì vậy khi thêm hoặc bớt dòng mã giả cần báo nhóm lập trình để chỉnh lại số dòng.
 - complexity hiện trong mục "Xem thêm".
 - glossary là danh sách mã thuật ngữ dùng trong bài, để trang bài học tô màu và cho học sinh bấm xem nghĩa.
@@ -157,7 +161,7 @@ Các mẫu kiểm tra (JSON Schema) nằm trong thư mục data/schema/:
 | data/quiz/<mã-bài>.json | quiz.schema.json |
 | data/glossary.json | glossary.schema.json |
 
-### Tệp JSON xuất từ demo // Hạnh thêm mới: cả đoạn này, đến hết câu "sẽ đổi khi tách code ở các nhiệm vụ sau"
+### Tệp JSON xuất từ demo
 
 Nút xuất của demo Sắp xếp tạo file có dạng:
 
@@ -169,18 +173,10 @@ Mỗi phần tử của steps chỉ giữ 7 trường array, compare, swap, done
 
 Trước khi mở PR có file JSON, vào trang https://www.jsonschemavalidator.net, dán mẫu kiểm tra vào khung bên trái và file của mình vào khung bên phải. Nếu trang báo "No errors found" thì file đúng định dạng.
 
-## Ghi chú chỉnh sửa // Hạnh thêm mới: cả mục này
+## Ghi chú chỉnh sửa
 
-Hạnh đối chiếu tài liệu với các hàm gen() trong demo Sắp xếp (nổi bọt, chọn, chèn). Không đổi tên trường nào vì tên trường đã khớp với demo. Các chỗ đã sửa hoặc bổ sung:
+Đợt 2, 07/12/2026, Ngọc Hạnh cập nhật theo PR #5:
 
 | Vị trí | Nội dung sửa | Lý do |
 | --- | --- | --- |
-| Mục 2, bảng, dòng ptr | Thêm: trùng ô thì gộp tên; chỉ số ngoài 0..n−1 thì không vẽ | Đúng với cách demo vẽ con trỏ |
-| Mục 2, bảng, dòng vars | Thêm: chưa có biến nào thì ghi {} | Demo ghi {} ở bước mở đầu |
-| Mục 2, bảng, dòng line | Thêm: phải nhỏ hơn số dòng mã giả; -1 dành cho bước mở đầu | Để khớp với pseudocode trong data/modules |
-| Mục 2, bảng, dòng anim | Thêm: bước ghi giá trị (dịch phần tử) để null | Demo chỉ dùng "swap" cho bước đổi chỗ |
-| Mục 2, bảng, dòng ids | Thêm: đổi chỗ thì mã đi theo giá trị, ghi giá trị mới thì cấp mã mới | Đúng với cách demo làm hiệu ứng trượt |
-| Mục 2, quy tắc explain số 1 | Cho phép hai câu ngắn ở bước mở đầu, bước kết thúc và bước đặt x (sắp xếp chèn), tổng không quá 25 chữ | Demo đang viết như vậy |
-| Mục 6, thêm đoạn "Tệp JSON xuất từ demo" | Ghi lại khung {module, algo, input, steps} và 7 trường mỗi bước | Để biết nút xuất vẫn đúng step.schema.json |
-
-Chỗ chưa khớp, chưa sửa trong code: nút xuất của demo ghi module là "sort", trong khi mã bài là "sap-xep" (mục 1). Sẽ đổi khi tách code ở nhiệm vụ sau.
+| Mục 3, phần "Giải thích một số trường" | Pseudocode không còn bắt buộc, thêm trường python, note, status | Theo PR #5, bài Mảng và Tìm kiếm chuyển sang Python; schema module cũng được sửa theo (07/12/2026) |
