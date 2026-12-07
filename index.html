@@ -41,7 +41,6 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* Thanh điều hướng trên cùng */
     .topbar {
       display: flex;
       align-items: center;
@@ -96,7 +95,6 @@
       padding: 0 24px 48px;
     }
 
-    /* Khu vực tiêu đề trung tâm */
     .hero {
       text-align: center;
       padding: 48px 20px 40px;
@@ -140,7 +138,6 @@
       font-weight: 600;
     }
 
-    /* Các nhóm lộ trình */
     .group-block {
       margin-bottom: 32px;
     }
@@ -275,4 +272,76 @@
     <section class="hero">
       <div class="hero-pill">Nền tảng học Cấu trúc dữ liệu & Thuật toán trực quan</div>
       <h1>Lộ trình 9 bài<br>Mô phỏng thuật toán</h1>
-      <p>Bấm vào bài
+      <p>Bấm vào bài <strong>đã có</strong> để mở khu vực học.</p>
+    </section>
+
+    <div id="roadmapSections"></div>
+  </main>
+
+  <script>
+    const LESSONS = [
+      { id: 1, title: "1. Mảng", group: "Bắt buộc", href: null },
+      { id: 2, title: "2. Sắp xếp", group: "Bắt buộc", href: "./modules/sap-xep/index.html" },
+      { id: 3, title: "3. Tìm kiếm", group: "Bắt buộc", href: null },
+      { id: 4, title: "4. Đệ quy", group: "Bắt buộc", href: null },
+      { id: 5, title: "5. Chia để trị", group: "Nên có", href: null },
+      { id: 6, title: "6. Cây nhị phân", group: "Nên có", href: null },
+      { id: 7, title: "7. Đồ thị & Mê cung", group: "Nên có", href: null },
+      { id: 8, title: "8. Ngăn xếp", group: "Nên có", href: null },
+      { id: 9, title: "9. Hàng đợi", group: "Nên có", href: null }
+    ];
+
+    const GROUPS = [
+      { id: "bat-buoc", name: "Bắt buộc", badgeClass: "badge-req" },
+      { id: "nen-co", name: "Nên có", badgeClass: "badge-opt" }
+    ];
+
+    const sectionsRoot = document.getElementById("roadmapSections");
+    const sortedLessons = [...LESSONS].sort((a, b) => a.id - b.id);
+
+    GROUPS.forEach((groupInfo) => {
+      const items = sortedLessons.filter((item) => item.group === groupInfo.name);
+      const section = document.createElement("section");
+      section.className = "group-block";
+      section.id = groupInfo.id;
+
+      const header = document.createElement("div");
+      header.className = "group-header";
+      header.innerHTML = `
+        <h2 class="group-title">${groupInfo.name}</h2>
+        <span class="group-count">${items.length} bài</span>
+      `;
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      items.forEach((item) => {
+        const isReady = Boolean(item.href);
+        const card = document.createElement(isReady ? "a" : "div");
+        card.className = `lesson-card ${isReady ? "ready" : "locked"}`;
+        if (isReady) {
+          card.href = item.href;
+        }
+
+        card.innerHTML = `
+          <div class="meta">
+            <span class="badge ${groupInfo.badgeClass}">${item.group}</span>
+            <span class="status">${isReady ? "Đã có • Bấm để học" : "Sắp có"}</span>
+          </div>
+          <h3 class="lesson-title">${item.title}</h3>
+          <div class="cta">${isReady ? "Vào học →" : "Đang cập nhật"}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      sectionsRoot.appendChild(section);
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      alert("Chức năng Đăng nhập đang được kết nối.");
+    });
+  </script>
+</body>
+</html>
