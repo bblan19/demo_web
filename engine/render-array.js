@@ -13,6 +13,9 @@
  *   --st-idle, --st-idle-b, --st-cmp, --st-cmp-b, --st-swap, --st-swap-b,
  *   --st-done, --st-done-b, --ink, --quiet, --font
  *
+ * Trường tuỳ chọn của bước ngoài định dạng chung: dim = mảng chỉ số (hoặc cặp [hàng, cột]) các ô đã bị loại,
+ * vẽ mờ (dùng cho tìm kiếm). Ô thuộc swap, compare hoặc done thì không bị mờ.
+ *
  * Tuỳ chọn (opt), đều không bắt buộc:
  *   present   true khi ở chế độ trình chiếu (chữ và khoảng cách lớn hơn)
  *   duration  thời lượng trượt, ms (animate, mặc định 450)
@@ -54,13 +57,14 @@
 
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-  /** Bố cục một hàng n ô trong bề rộng W. Ô vuông 24..72px; hẹp quá thì thu khoảng cách còn 6px. */
+  /** Bố cục một hàng n ô trong bề rộng W. Ô vuông 16..72px; hẹp quá thì thu khoảng cách (12 → 6 → 4px) và lề (20 → 8px). */
   function layout(n, W, o) {
     o = o || {};
-    const pad = o.pad == null ? 20 : o.pad, maxCell = o.maxCell || 72, minCell = o.minCell || 24;
-    let gap = o.gap == null ? 12 : o.gap;
+    let pad = o.pad == null ? 20 : o.pad, gap = o.gap == null ? 12 : o.gap;
+    const maxCell = o.maxCell || 72, minCell = o.minCell || 16;
     let cell = (W - 2 * pad - gap * (n - 1)) / n;
     if (cell < 34 && gap > 6) { gap = 6; cell = (W - 2 * pad - gap * (n - 1)) / n; }
+    if (cell < 24 && gap > 4) { gap = 4; pad = Math.min(pad, 8); cell = (W - 2 * pad - gap * (n - 1)) / n; }
     cell = Math.max(minCell, Math.min(maxCell, cell));
     const x0 = (W - (n * cell + (n - 1) * gap)) / 2;
     return { cell, gap, x0, xAt: (p) => x0 + p * (cell + gap) };
@@ -81,14 +85,14 @@
     return { cell, gap, x0, y0, totalW, totalH, xAt: (c) => x0 + c * (cell + gap), yAt: (r) => y0 + r * (cell + gap) };
   }
 
-  /** Trạng thái của từng ô. Ưu tiên swap, rồi compare, rồi done; không thuộc trường nào là idle. */
+  /** Trạng thái của từng ô. Ưu tiên swap, rồi compare, done, dim; không thuộc trường nào là idle. */
   function makeStatus(step, isGrid) {
     const key = isGrid ? (a) => a[0] + "," + a[1] : (a) => String(a), sets = {};
-    ["swap", "compare", "done"].forEach((f) => {
+    ["swap", "compare", "done", "dim"].forEach((f) => {
       sets[f] = {};
       (step[f] || []).forEach((a) => { sets[f][key(a)] = true; });
     });
-    return (k) => (sets.swap[k] ? "swap" : sets.compare[k] ? "compare" : sets.done[k] ? "done" : "idle");
+    return (k) => (sets.swap[k] ? "swap" : sets.compare[k] ? "compare" : sets.done[k] ? "done" : sets.dim[k] ? "dim" : "idle");
   }
   /** pos là chỉ số (mảng 1 chiều) hoặc [hàng, cột] (lưới). */
   function stateOf(step, pos) {
@@ -100,20 +104,23 @@
     if (state === "swap") return { fill: C.swap, border: C.swapB, lw: 3.5, dash: [6, 4] };
     if (state === "compare") return { fill: C.cmp, border: C.cmpB, lw: 3.5, dash: [] };
     if (state === "done") return { fill: C.done, border: C.doneB, lw: 2, dash: [] };
+    if (state === "dim") return { fill: C.idle, border: C.idleB, lw: 1.5, dash: [], alpha: 0.35 };
     return { fill: C.idle, border: C.idleB, lw: 1.5, dash: [] };
   }
 
   function drawCell(ctx, x, y, size, value, state, C) {
     const s = styleOf(state, C);
+    ctx.globalAlpha = s.alpha || 1;
     roundRect(ctx, x, y, size, size, 9);
     ctx.fillStyle = s.fill; ctx.fill();
     ctx.setLineDash(s.dash); ctx.lineWidth = s.lw; ctx.strokeStyle = s.border; ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = C.ink; ctx.font = "600 " + Math.round(size * 0.38) + "px " + C.font;
+    ctx.fillStyle = C.ink; ctx.font = "600 " + Math.max(10, Math.round(size * 0.38)) + "px " + C.font;
     ctx.fillText(value, x + size / 2, y + size / 2 + 1);
     if (state === "done") {
       ctx.font = "700 " + Math.round(size * 0.26) + "px " + C.font; ctx.fillStyle = s.border;
       ctx.fillText("✓", x + size - Math.max(8, size * 0.16), y + Math.max(9, size * 0.17));
     }
+    ctx.globalAlpha = 1;
   }
 
   function drawRow(ctx, step, W, C, o) {
@@ -139,10 +146,14 @@
       if (Number.isInteger(p) && p >= 0 && p < n) (byCell[p] = byCell[p] || []).push(name);
     });
     ctx.font = "600 " + (big ? 17 : 15) + "px " + C.font; ctx.fillStyle = C.ink;
-    Object.keys(byCell).forEach((p) => {
-      const cx = L.xAt(+p) + ch / 2;
+    const rowEnd = [];                                     // mép phải của nhãn cuối mỗi hàng, để tránh chồng chữ
+    Object.keys(byCell).map(Number).sort((a, b) => a - b).forEach((p) => {
+      const cx = L.xAt(p) + ch / 2, text = byCell[p].join(", "), w = ctx.measureText(text).width;
+      let row = 0;
+      while (rowEnd[row] != null && cx - w / 2 < rowEnd[row] + 6) row++;
+      rowEnd[row] = cx + w / 2;
       ctx.fillText("▲", cx, yTop + ch + 16);
-      ctx.fillText(byCell[p].join(", "), cx, yTop + ch + 36);
+      ctx.fillText(text, cx, yTop + ch + 36 + row * (big ? 22 : 20));
     });
   }
 
