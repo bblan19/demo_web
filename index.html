@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng thuật toán Mảng – Trang chủ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: rgba(37, 99, 235, 0.05);
+      --topbar-bg: #ffffff;
+      --panel: #ffffff;
+      --line: #dbeafe;
+      --ink: #0f172a;
+      --quiet: #475569;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --req-bg: #dbeafe;
+      --req-bd: #93c5fd;
+      --req-ink: #1e40af;
+      --opt-bg: #f1f5f9;
+      --opt-bd: #cbd5e1;
+      --opt-ink: #475569;
+      --radius: 12px;
+      --font: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink);
+      font: 15px/1.5 var(--font);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 32px;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--accent-dark);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .btn-login {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-login:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 48px 20px 40px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4.2vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--quiet);
+      font-size: 15px;
+    }
+
+    .hero p strong {
+      display: inline-block;
+      padding: 1px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .group-block {
+      margin-bottom: 32px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .group-count {
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lesson-card.ready {
+      background: linear-gradient(160deg, #ffffff 0%, #eff6ff 100%);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+    }
+
+    .lesson-card.ready:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2);
+    }
+
+    .lesson-card.locked {
+      opacity: 0.85;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid;
+      font-weight: 600;
+    }
+
+    .badge-req {
+      background: var(--req-bg);
+      border-color: var(--req-bd);
+      color: var(--req-ink);
+    }
+
+    .badge-opt {
+      background: var(--opt-bg);
+      border-color: var(--opt-bd);
+      color: var(--opt-ink);
+    }
+
+    .status {
+      color: var(--quiet);
+    }
+
+    .lesson-card.ready .status {
+      color: var(--accent-dark);
+      font-weight: 500;
+    }
+
+    .lesson-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .cta {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .lesson-card.ready .cta {
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .topbar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">Mô phỏng thuật toán Mảng</a>
+    <nav class="nav-links">
+      <a href="#bat-buoc">Bắt buộc</a>
+      <a href="#nen-co">Nên có</a>
+    </nav>
+    <button class="btn-login" id="btnLogin" type="button">Đăng nhập</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-pill">Nền tảng học Cấu trúc dữ liệu & Thuật toán trực quan</div>
+      <h1>Lộ trình 9 bài<br>Mô phỏng thuật toán</h1>
+      <p>Bấm vào bài <strong>đã có</strong> để mở khu vực học.</p>
+    </section>
+
+    <div id="roadmapSections"></div>
+  </main>
+
+  <script>
+    const LESSONS = [
+      { id: 1, title: "1. Mảng", group: "Bắt buộc", href: null },
+      { id: 2, title: "2. Sắp xếp", group: "Bắt buộc", href: "./modules/sap-xep/index.html" },
+      { id: 3, title: "3. Tìm kiếm", group: "Bắt buộc", href: null },
+      { id: 4, title: "4. Đệ quy", group: "Bắt buộc", href: null },
+      { id: 5, title: "5. Chia để trị", group: "Nên có", href: null },
+      { id: 6, title: "6. Cây nhị phân", group: "Nên có", href: null },
+      { id: 7, title: "7. Đồ thị & Mê cung", group: "Nên có", href: null },
+      { id: 8, title: "8. Ngăn xếp", group: "Nên có", href: null },
+      { id: 9, title: "9. Hàng đợi", group: "Nên có", href: null }
+    ];
+
+    const GROUPS = [
+      { id: "bat-buoc", name: "Bắt buộc", badgeClass: "badge-req" },
+      { id: "nen-co", name: "Nên có", badgeClass: "badge-opt" }
+    ];
+
+    const sectionsRoot = document.getElementById("roadmapSections");
+    const sortedLessons = [...LESSONS].sort((a, b) => a.id - b.id);
+
+    GROUPS.forEach((groupInfo) => {
+      const items = sortedLessons.filter((item) => item.group === groupInfo.name);
+      const section = document.createElement("section");
+      section.className = "group-block";
+      section.id = groupInfo.id;
+
+      const header = document.createElement("div");
+      header.className = "group-header";
+      header.innerHTML = `
+        <h2 class="group-title">${groupInfo.name}</h2>
+        <span class="group-count">${items.length} bài</span>
+      `;
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      items.forEach((item) => {
+        const isReady = Boolean(item.href);
+        const card = document.createElement(isReady ? "a" : "div");
+        card.className = `lesson-card ${isReady ? "ready" : "locked"}`;
+        if (isReady) {
+          card.href = item.href;
+        }
+
+        card.innerHTML = `
+          <div class="meta">
+            <span class="badge ${groupInfo.badgeClass}">${item.group}</span>
+            <span class="status">${isReady ? "Đã có • Bấm để học" : "Sắp có"}</span>
+          </div>
+          <h3 class="lesson-title">${item.title}</h3>
+          <div class="cta">${isReady ? "Vào học →" : "Đang cập nhật"}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      sectionsRoot.appendChild(section);
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      alert("Chức năng Đăng nhập đang được kết nối.");
+    });
+  </script>
+</body>
+</html>
