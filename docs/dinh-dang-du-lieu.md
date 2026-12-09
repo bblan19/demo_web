@@ -1,6 +1,6 @@
 # Định dạng dữ liệu
 
-Tài liệu này quy định cách viết dữ liệu dùng chung trong web. Nhóm lập trình dựa vào đây để viết code đọc dữ liệu, nhóm nội dung dựa vào đây để soạn câu hỏi, thuật ngữ và mã giả.
+Tài liệu này quy định cách viết dữ liệu dùng chung trong web. Các bạn lập trình dựa vào đây để viết code đọc dữ liệu, các bạn nội dung dựa vào đây để soạn câu hỏi, thuật ngữ và mã giả.
 
 ## 1. Quy ước chung
 
@@ -33,6 +33,7 @@ Tên các trường giữ giống demo Sắp xếp để không phải sửa l�
 | ptr | đối tượng tên - chỉ số | không | Con trỏ vẽ dưới ô, ví dụ {"left": 0, "mid": 3, "right": 6}. Hai con trỏ trùng ô thì gộp tên; chỉ số ngoài 0..n−1 (ví dụ j = −1) thì không vẽ // Hạnh: câu sau ví dụ |
 | vars | đối tượng tên - giá trị | có | Giá trị các biến hiện ở bảng biến, ví dụ {"i": 0, "j": 2}. Bước chưa có biến nào thì ghi {} // Hạnh: câu sau ví dụ |
 | line | số nguyên | có | Dòng mã giả đang chạy, đếm từ 0 và phải nhỏ hơn số dòng mã giả của thuật toán; ghi -1 nếu không tô dòng nào (bước mở đầu) // Hạnh: thêm điều kiện nhỏ hơn số dòng mã giả và ghi chú bước mở đầu |
+| linePy | số nguyên | không | Dòng Python đang chạy, đếm từ 0 theo mảng `python` của thuật toán; ghi -1 hoặc bỏ trống nếu không tô dòng nào. Khung trang học tô dòng theo `line` khi xem tab Mã giả, theo `linePy` khi xem tab Python |
 | explain | chuỗi | có | Câu giải thích của bước |
 | cmp, sw | số nguyên | không | Số phép so sánh và số lần đổi chỗ (hoặc dịch) tính đến bước này |
 | anim | "swap" hoặc null | không | Có chạy hiệu ứng trượt khi chuyển sang bước này hay không. Bước ghi giá trị (như dịch phần tử của sắp xếp chèn) để null // Hạnh: câu sau dấu chấm |
