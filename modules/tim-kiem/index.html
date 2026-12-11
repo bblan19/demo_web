@@ -3,489 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mô phỏng Tìm kiếm – Demo</title>
-<style>
-  :root {
-    --bg: #f6f7f9; --panel: #ffffff; --line: #d6d9de; --ink: #1d2330; --quiet: #5c6475;
-    --accent: #2f6fdb; --accent-soft: #e6eefc;
-    --st-idle: #e9ebef;  --st-idle-b: #9aa1ad;   /* chưa xét (ô đã loại vẽ mờ) */
-    --st-cmp: #ffe7a3;   --st-cmp-b: #d99a00;    /* đang so sánh */
-    --st-swap: #ffc9c4;  --st-swap-b: #d23b2f;   /* đang đổi chỗ / ghi */
-    --st-done: #c9efc9;  --st-done-b: #2e9a3a;   /* đã tìm thấy */
-    --code-hl: #fff1c2;
-    --radius: 10px; --font: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #15181e; --panel: #1d2129; --line: #353b47; --ink: #e8ebf1; --quiet: #a3abba;
-      --accent: #6b9bff; --accent-soft: #233150;
-      --st-idle: #2a2f39; --st-idle-b: #707889;
-      --st-cmp: #5a4a12;  --st-cmp-b: #f0bd2e;
-      --st-swap: #5c2522; --st-swap-b: #ff6b5e;
-      --st-done: #1f4a26; --st-done-b: #57c766;
-      --code-hl: #4a4016;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); }
-  button, input, select { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-
-  .topbar { display: flex; align-items: center; gap: 16px; padding: 10px 20px;
-    background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .brand { font-weight: 700; font-size: 17px; margin-right: auto; }
-  .topbar .link { background: none; border: 0; padding: 6px 8px; border-radius: 8px; }
-  .topbar .link:hover { background: var(--accent-soft); }
-  .btn-outline { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; color: var(--quiet); }
-
-  .layout { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
-  .pair { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: stretch; }
-  #codeCard { border-left: 4px solid var(--accent); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); margin: 0 0 10px; }
-
-  .roadmap ol { list-style: none; padding: 0; margin: 0; }
-  .roadmap li { padding: 7px 10px; border-radius: 8px; margin-bottom: 2px; color: var(--quiet); display: flex; justify-content: space-between; gap: 6px; }
-  .roadmap li.current { background: var(--accent-soft); color: var(--ink); font-weight: 600; outline: 1.5px solid var(--accent); }
-  .roadmap li .tag { font-size: 11px; white-space: nowrap; align-self: center; }
-  .roadmap a { color: inherit; text-decoration: none; }
-  .roadmap a:hover { text-decoration: underline; }
-
-  .center { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .lesson-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .lesson-head h1 { font-size: 20px; margin: 0; margin-right: auto; }
-  .tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
-  .tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; }
-  .tabs button[aria-selected="true"] { background: var(--panel); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
-
-  .stage { padding: 10px 12px 12px; }
-  canvas { width: 100%; height: 210px; display: block; }
-  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--quiet); margin-top: 4px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid; display: inline-block; }
-
-  .explain { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border-color: transparent; }
-  .explain .stepno { font-size: 12px; color: var(--quiet); white-space: nowrap; padding-top: 2px; }
-  .explain p { margin: 0; font-size: 16px; }
-
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .controls button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 14px; min-width: 44px; }
-  .controls button:hover { border-color: var(--accent); }
-  .controls button.primary { border: 2px solid var(--accent); background: var(--accent-soft); font-weight: 600; min-width: 110px; }
-  .controls button:disabled { opacity: .45; cursor: default; }
-  .speed { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--quiet); font-size: 14px; }
-  .speed input { width: 140px; accent-color: var(--accent); }
-
-  .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
-  .input-row input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-  #arrInput { flex: 1; min-width: 180px; }
-  #keyInput { width: 70px; }
-  .input-row button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 12px; }
-  .input-row .err { color: var(--st-swap-b); width: 100%; min-height: 1em; font-size: 13px; }
-  details.more summary { cursor: pointer; color: var(--quiet); font-size: 14px; }
-
-  .code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 13.5px; margin: 0; padding: 0; list-style: none; }
-  .code li { padding: 3px 8px; border-radius: 6px; white-space: pre; border-left: 3px solid transparent; }
-  .code li.hl { background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
-  .vars { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .vars td { padding: 4px 0; border-bottom: 1px dashed var(--line); }
-  .vars td:last-child { text-align: right; font-weight: 600; font-family: ui-monospace, Consolas, monospace; }
-  .collapse-btn { float: right; background: none; border: 0; color: var(--quiet); font-size: 12px; }
-  .collapsed > :not(h2) { display: none; }
-
-  .quiz .q { margin-bottom: 14px; }
-  .quiz .q p { margin: 0 0 6px; font-weight: 600; }
-  .quiz label { display: block; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; cursor: pointer; }
-  .quiz label.right-ans { border-color: var(--st-done-b); background: var(--st-done); }
-  .quiz label.wrong-ans { border-color: var(--st-swap-b); background: var(--st-swap); }
-  .quiz .fb { font-size: 14px; min-height: 1.2em; margin-top: 4px; }
-
-  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); max-width: 600px; width: calc(100% - 32px); padding: 18px 20px; }
-  dialog::backdrop { background: rgba(0,0,0,.35); }
-  dialog table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  dialog td, dialog th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
-
-  body.present .roadmap { display: none; }
-  body.present .layout { grid-template-columns: 1fr; }
-  body.present .pair { grid-template-columns: minmax(0, 1fr) 380px; }
-  body.present { font-size: 18px; }
-  body.present canvas { height: 280px; }
-  body.present .explain p { font-size: 21px; }
-  body.present .code { font-size: 16px; }
-
-  @media (max-width: 1100px) {
-    .layout, body.present .layout { grid-template-columns: 1fr; }
-    .roadmap ol { display: flex; flex-wrap: wrap; gap: 4px; }
-  }
-  @media (max-width: 820px) { .pair, body.present .pair { grid-template-columns: 1fr; } }
-</style>
+<title>Bài 3. Tìm kiếm – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
 </head>
 <body>
-
-<header class="topbar">
-  <div class="brand">Mô phỏng thuật toán Mảng</div>
-  <button class="link" id="btnGlossary">Tra thuật ngữ</button>
-  <button class="link" id="btnPresent" aria-pressed="false">Chế độ trình chiếu</button>
-  <button class="btn-outline" id="btnLogin">Đăng nhập</button>
-</header>
-
-<main class="layout">
-  <nav class="card roadmap" aria-label="Lộ trình">
-    <h2>Lộ trình 9 bài</h2>
-    <ol>
-      <li>1. Mảng <span class="tag">sắp có</span></li>
-      <li><a href="../sap-xep/">2. Sắp xếp</a></li>
-      <li class="current" aria-current="page">3. Tìm kiếm <span class="tag" id="doneMark"></span></li>
-      <li>4. Đệ quy <span class="tag">sắp có</span></li>
-      <li>5. Chia để trị <span class="tag">sắp có</span></li>
-      <li>6. Cây nhị phân <span class="tag">sắp có</span></li>
-      <li>7. Đồ thị &amp; Mê cung <span class="tag">sắp có</span></li>
-      <li>8. Ngăn xếp <span class="tag">sắp có</span></li>
-      <li>9. Hàng đợi <span class="tag">sắp có</span></li>
-    </ol>
-  </nav>
-
-  <section class="center">
-    <div class="lesson-head">
-      <h1>Bài 3. Tìm kiếm</h1>
-      <div class="tabs" role="tablist" aria-label="Chọn thuật toán">
-        <button role="tab" data-algo="seq" aria-selected="true">Tìm tuần tự</button>
-        <button role="tab" data-algo="bin" aria-selected="false">Tìm nhị phân</button>
-      </div>
-    </div>
-
-    <div class="pair">
-      <div class="card stage">
-        <canvas id="cv" role="img" aria-label="Hình mô phỏng mảng"></canvas>
-        <div class="legend" aria-label="Chú thích màu">
-          <span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b)"></i>Chưa xét</span>
-          <span><i class="sw" style="background:var(--st-cmp);border-color:var(--st-cmp-b)"></i>Đang so sánh (viền đậm)</span>
-          <span><i class="sw" style="background:var(--st-done);border-color:var(--st-done-b)"></i>Đã tìm thấy (dấu ✓)</span>
-          <span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b);opacity:.35"></i>Đã loại (mờ)</span>
-        </div>
-      </div>
-      <div class="card" id="codeCard">
-        <h2>Mã giả <button class="collapse-btn" data-target="codeCard">Thu gọn</button></h2>
-        <ol class="code" id="code"></ol>
-      </div>
-    </div>
-
-    <div class="pair" style="align-items:start">
-      <div class="card explain">
-        <span class="stepno" id="stepNo">Bước 1/1</span>
-        <p id="explain" aria-live="polite"></p>
-      </div>
-      <div class="card" id="varCard">
-        <h2>Bảng biến <button class="collapse-btn" data-target="varCard">Thu gọn</button></h2>
-        <table class="vars" id="vars"></table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="controls">
-        <button id="btnReset" title="Làm lại (R)">↺ Làm lại</button>
-        <button id="btnBack" title="Lùi 1 bước (←)">◀ Lùi</button>
-        <button id="btnPlay" class="primary" title="Phát / Tạm dừng (Space)">▶ Phát</button>
-        <button id="btnNext" title="Tới 1 bước (→)">Tới ▶</button>
-        <label class="speed">Tốc độ
-          <input id="speed" type="range" min="1" max="5" value="3" aria-label="Tốc độ mô phỏng">
-        </label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="input-row">
-        <label for="arrInput">Dãy số (2–12 số, 0–99):</label>
-        <input id="arrInput">
-        <label for="keyInput">Giá trị cần tìm K:</label>
-        <input id="keyInput" inputmode="numeric">
-        <button id="btnUse">Dùng dữ liệu này</button>
-        <button id="btnRandom">Dữ liệu ngẫu nhiên</button>
-        <button id="btnDefault">Dữ liệu SGK</button>
-        <div class="err" id="inputErr" role="alert"></div>
-      </div>
-      <details class="more">
-        <summary>Xem thêm: độ phức tạp</summary>
-        <p id="bigO" style="margin:8px 0 0"></p>
-      </details>
-    </div>
-
-    <div class="card quiz">
-      <h2>Câu hỏi củng cố</h2>
-      <div id="quiz"></div>
-    </div>
-  </section>
-</main>
-
-<dialog id="glossary">
-  <h3 style="margin-top:0">Bảng thuật ngữ Việt – Anh</h3>
-  <table>
-    <tr><th>Tiếng Việt</th><th>Tiếng Anh</th><th>Nghĩa ngắn</th></tr>
-    <tr><td>Tìm kiếm</td><td>Search</td><td>Xác định một giá trị có trong mảng hay không và nếu có thì ở vị trí nào</td></tr>
-    <tr><td>Giá trị cần tìm</td><td>Target (key)</td><td>Giá trị K mà thuật toán cần xác định vị trí trong mảng</td></tr>
-    <tr><td>Tìm kiếm tuần tự</td><td>Linear search</td><td>Lần lượt so sánh K với từng phần tử từ đầu mảng cho đến khi gặp hoặc hết mảng</td></tr>
-    <tr><td>Tìm kiếm nhị phân</td><td>Binary search</td><td>Trên mảng đã sắp, so K với phần tử giữa rồi bỏ đi một nửa không chứa K, lặp lại</td></tr>
-    <tr><td>Mảng đã sắp xếp</td><td>Sorted array</td><td>Mảng mà các phần tử đã theo đúng một thứ tự; là điều kiện để tìm kiếm nhị phân</td></tr>
-    <tr><td>Phép so sánh</td><td>Comparison</td><td>Kiểm tra quan hệ lớn hơn, nhỏ hơn hoặc bằng giữa hai giá trị</td></tr>
-    <tr><td>Chỉ số</td><td>Index</td><td>Số thứ tự xác định vị trí của phần tử trong mảng, bắt đầu từ 0</td></tr>
-    <tr><td>Trường hợp xấu nhất</td><td>Worst case</td><td>Dữ liệu khiến thuật toán phải làm nhiều bước nhất</td></tr>
-    <tr><td>Độ phức tạp thời gian</td><td>Time complexity</td><td>Cách số bước của thuật toán tăng lên khi số phần tử n tăng, viết dạng O(n), O(n²)</td></tr>
-  </table>
-  <form method="dialog" style="text-align:right;margin-top:12px"><button class="btn-outline">Đóng</button></form>
-</dialog>
-<div class="toast" id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none"></div>
+<div id="app"></div>
 
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
+<script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
-/*GEN-START*/
-const range = (from, to) => { const r = []; for (let i = from; i <= to; i++) r.push(i); return r; };
+/* Bài 3. Tìm kiếm: chỉ còn phần sinh bước của 2 thuật toán và hàm đọc ô nhập (dãy + K).
+ * Giao diện, điều khiển, câu hỏi, thuật ngữ do engine/lesson.js lo.
+ * Dữ liệu vào của mỗi thuật toán là { array, key }.
+ * line  = dòng mã giả đang chạy, linePy = dòng Python đang chạy (đếm từ 0, theo FALLBACK.module bên dưới).
+ * dim   = các ô đã bị loại (vẽ mờ). Quy ước đếm: tìm nhị phân tính 1 phép so sánh cho mỗi vòng lặp (A[mid] với K). */
 
-function makeRec(a) {
+const range = (from, to) => { const r = []; for (let i = from; i <= to; i++) r.push(i); return r; };
+const isSorted = (a) => a.every((v, i) => i === 0 || a[i - 1] <= v);
+const NOT_SORTED = "Dãy chưa sắp xếp tăng dần nên không dùng được tìm kiếm nhị phân. Hãy nhập dãy tăng dần hoặc chọn tìm tuần tự.";
+
+function makeRecorder(a, K) {
   const steps = [], st = { cmp: 0 };
   const push = (o) => steps.push(Object.assign({
-    array: a.slice(), compare: [], swap: [], done: [], dim: [], ptr: {}, vars: {},
-    line: -1, explain: "", cmp: st.cmp, anim: null
+    array: a.slice(), compare: [], swap: [], done: [], dim: [], ptr: {}, vars: { K },
+    line: -1, linePy: -1, explain: "", cmp: st.cmp, anim: null
   }, o));
   return { steps, st, push };
 }
 
-const ALGOS = {
-  seq: {
-    name: "Tìm kiếm tuần tự",
-    code: ["for i ← 0 đến n−1:", "  nếu A[i] = K: trả về i", "trả về −1  (không tìm thấy)"],
-    bigO: "Tìm kiếm tuần tự trong trường hợp xấu nhất phải so sánh với cả n phần tử, tức độ phức tạp O(n).",
-    gen(a, K) {
-      const n = a.length, { steps, st, push } = makeRec(a);
-      push({ explain: `Tìm K = ${K} trong dãy ${n} phần tử. Duyệt lần lượt từ đầu dãy.` });
+const ALGORITHMS = {
+  /* Mã giả: 0 for i | 1 nếu A[i] = K | 2 trả về −1
+     Python: 0 def | 1 n | 2 for i | 3 if | 4 return i | 5 return −1 */
+  "tuan-tu": {
+    gen({ array: a, key: K }) {
+      const n = a.length, { steps, st, push } = makeRecorder(a, K);
+      push({ linePy: 1, explain: `Tìm K = ${K} trong dãy ${n} phần tử. Duyệt lần lượt từ đầu dãy.` });
       for (let i = 0; i < n; i++) {
         st.cmp++;
         const hit = a[i] === K, gone = range(0, i - 1);
-        push({ line: 1, vars: { i }, ptr: { i }, compare: [i], dim: gone,
+        push({ line: 1, linePy: 3, vars: { K, i }, ptr: { i }, compare: [i], dim: gone,
           explain: `So sánh A[${i}]=${a[i]} với K=${K}: ` + (hit ? "bằng nhau nên tìm thấy." : "khác nhau nên xét phần tử tiếp theo.") });
         if (hit) {
-          push({ line: 1, vars: { i }, ptr: { i }, done: [i], dim: gone,
+          push({ line: 1, linePy: 4, vars: { K, i }, ptr: { i }, done: [i], dim: gone,
             explain: `Xong! Tìm thấy K = ${K} tại chỉ số ${i} sau ${st.cmp} phép so sánh.` });
           return steps;
         }
       }
-      push({ line: 2, dim: range(0, n - 1), explain: `Xong! Không có K = ${K} trong dãy, đã so sánh với cả ${n} phần tử.` });
+      push({ line: 2, linePy: 5, dim: range(0, n - 1), explain: `Xong! Không có K = ${K} trong dãy, đã so sánh với cả ${n} phần tử.` });
       return steps;
     }
   },
 
-  bin: {
-    name: "Tìm kiếm nhị phân",
-    code: ["left ← 0;  right ← n−1", "while left ≤ right:", "  mid ← (left + right) // 2", "  nếu A[mid] = K: trả về mid",
-           "  nếu A[mid] < K: left ← mid + 1", "  ngược lại: right ← mid − 1", "trả về −1  (không tìm thấy)"],
-    bigO: "Mỗi lần so sánh loại bỏ một nửa đoạn còn lại, nên chỉ cần khoảng log₂(n) lần: O(log n). " +
-          "Chỉ dùng được khi mảng đã sắp xếp. Mỗi vòng lặp tính một lần so sánh A[mid] với K.",
-    gen(a, K) {                                   // a phải đã sắp tăng dần
-      const n = a.length, { steps, st, push } = makeRec(a);
+  /* Mã giả: 0 left,right | 1 while | 2 mid | 3 nếu = K | 4 nếu < K: left | 5 ngược lại: right | 6 trả về −1
+     Python: 0 def | 1 left,right | 2 while | 3 mid | 4 if = | 5 return mid | 6 if < | 7 left | 8 else | 9 right | 10 return −1 */
+  "nhi-phan": {
+    gen({ array: a, key: K }) {
+      if (!isSorted(a)) {   // trường hợp dãy chưa sắp (vd. đổi tab khi đang giữ dãy tự nhập): một bước báo lỗi
+        return [{ array: a.slice(), compare: [], swap: [], done: [], dim: [], ptr: {}, vars: { K },
+          line: -1, linePy: -1, explain: NOT_SORTED, anim: null }];
+      }
+      const n = a.length, { steps, st, push } = makeRecorder(a, K);
       const out = (l, r) => range(0, l - 1).concat(range(r + 1, n - 1));   // ô ngoài [l, r] đã bị loại
       let left = 0, right = n - 1;
-      push({ line: 0, vars: { left, right }, ptr: { left, right },
+      push({ line: 0, linePy: 1, vars: { K, left, right }, ptr: { left, right },
         explain: `Dãy đã sắp tăng dần. Tìm K = ${K} trong đoạn A[0..${n - 1}].` });
       while (left <= right) {
         const mid = Math.floor((left + right) / 2), v = a[mid];
-        const base = { vars: { left, right, mid }, ptr: { left, mid, right }, dim: out(left, right) };
-        push(Object.assign({ line: 2, explain: `Xét đoạn A[${left}..${right}]: mid = (${left} + ${right}) // 2 = ${mid}.` }, base));
+        const base = { vars: { K, left, right, mid }, ptr: { left, mid, right }, dim: out(left, right) };
+        push(Object.assign({ line: 2, linePy: 3, explain: `Xét đoạn A[${left}..${right}]: mid = (${left} + ${right}) // 2 = ${mid}.` }, base));
         st.cmp++;
-        push(Object.assign({ line: 3, compare: [mid],
+        push(Object.assign({ line: 3, linePy: 4, compare: [mid],
           explain: `So sánh A[${mid}]=${v} với K=${K}: ` + (v === K ? "bằng nhau nên tìm thấy." : "khác nhau, chưa tìm thấy.") }, base));
         if (v === K) {
-          push(Object.assign({ line: 3, done: [mid],
+          push(Object.assign({ line: 3, linePy: 5, done: [mid],
             explain: `Xong! Tìm thấy K = ${K} tại chỉ số ${mid} sau ${st.cmp} phép so sánh.` }, base));
           return steps;
         }
         if (v < K) {
           left = mid + 1;
-          push({ line: 4, vars: { left, right, mid }, ptr: { left, mid, right }, dim: out(left, right),
+          push({ line: 4, linePy: 7, vars: { K, left, right, mid }, ptr: { left, mid, right }, dim: out(left, right),
             explain: `${v} < ${K} nên K ở bên phải mid: left = ${mid} + 1 = ${left}, bỏ nửa trái.` });
         } else {
           right = mid - 1;
-          push({ line: 5, vars: { left, right, mid }, ptr: { left, mid, right }, dim: out(left, right),
+          push({ line: 5, linePy: 9, vars: { K, left, right, mid }, ptr: { left, mid, right }, dim: out(left, right),
             explain: `${v} > ${K} nên K ở bên trái mid: right = ${mid} − 1 = ${right}, bỏ nửa phải.` });
         }
       }
-      push({ line: 6, vars: { left, right }, ptr: { left, right }, dim: range(0, n - 1),
+      push({ line: 6, linePy: 10, vars: { K, left, right }, ptr: { left, right }, dim: range(0, n - 1),
         explain: `left = ${left} > right = ${right}: đoạn tìm đã rỗng. Không có K = ${K} trong dãy, sau ${st.cmp} phép so sánh.` });
       return steps;
     }
   }
 };
 
-const DEFAULTS = {          // dữ liệu mặc định theo SGK
-  seq: { array: [1, 4, 7, 8, 3, 9, 10], key: 9 },
-  bin: { array: [1, 3, 4, 7, 8, 9, 10], key: 9 }
-};
-const isSorted = (a) => a.every((v, i) => i === 0 || a[i - 1] <= v);
-/*GEN-END*/
+/* ----- Ô nhập: một ô chứa cả dãy và K, dạng "1, 4, 7, 8 ; K = 7" ----- */
+const INPUT_HINT = "Nhập dạng: dãy số ; K = giá trị cần tìm, ví dụ 1, 4, 7, 8 ; K = 7.";
 
-const state = { algo: "seq", input: DEFAULTS.seq, custom: null, bad: null };
-const $ = (id) => document.getElementById(id);
-const cv = $("cv");
-const isPresent = () => document.body.classList.contains("present");
-const drawOpts = () => ({ present: isPresent(), layout: isPresent() ? { maxCell: 96 } : undefined });
+function formatInput(input) { return `${input.array.join(", ")} ; K = ${input.key}`; }
 
-// Bộ phát bước dùng chung (engine/player.js).
-const player = Player.create({
-  render,
-  onFinish: markDone,
-  buttons: { play: $("btnPlay"), back: $("btnBack"), next: $("btnNext"), reset: $("btnReset") },
-  speed: $("speed"),
-  ignoreKey: () => $("glossary").open || !player.steps.length
-});
-
-function render(s, info) {   // player gọi hàm này mỗi khi đổi bước
-  RenderArray.draw(cv, s, drawOpts());
-  $("explain").textContent = s.explain;
-  cv.setAttribute("aria-label", "Mảng hiện tại: " + s.array.join(", ") + ". " + s.explain);
-  $("stepNo").textContent = `Bước ${info.k + 1}/${info.total}`;
-  [...$("code").children].forEach((li, idx) => li.classList.toggle("hl", idx === s.line));
-  const rows = Object.entries(s.vars).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`);
-  rows.push(`<tr><td>n</td><td>${s.array.length}</td></tr>`);
-  rows.push(`<tr><td>K</td><td>${state.input.key}</td></tr>`);
-  rows.push(`<tr><td>Số phép so sánh</td><td>${s.cmp}</td></tr>`);
-  $("vars").innerHTML = rows.join("");
+function parseInput(text, rule, algo) {
+  const parts = String(text).split(/[;|]/);
+  if (parts.length !== 2) return INPUT_HINT;
+  const array = Lesson.defaultParse(parts[0], rule);            // dãy: số lượng và khoảng giá trị theo inputRule
+  if (typeof array === "string") return array;
+  const lo = rule && rule.minValue != null ? rule.minValue : 0, hi = rule && rule.maxValue != null ? rule.maxValue : 99;
+  const kText = parts[1].replace(/^\s*K\s*[=:]?\s*/i, "").trim(), key = Number(kText);
+  if (kText === "" || !Number.isInteger(key) || key < lo || key > hi) return `Giá trị cần tìm K phải là số nguyên từ ${lo} đến ${hi}. ` + INPUT_HINT;
+  if (algo && algo.id === "nhi-phan" && !isSorted(array)) return NOT_SORTED;
+  return { array, key };
 }
 
-function blankStep(a) {
-  return { array: a, compare: [], swap: [], done: [], dim: [], ptr: {}, vars: {}, line: -1, explain: "" };
-}
-
-// Dãy chưa sắp xếp mà chọn tìm nhị phân: báo lỗi, vẫn vẽ dãy để học sinh thấy dữ liệu của mình.
-function showError(msg, input) {
-  state.bad = input;
-  player.setSteps([]);
-  $("btnPlay").disabled = $("btnNext").disabled = $("btnBack").disabled = true;   // không có bước nào để phát
-  $("inputErr").textContent = msg;
-  $("explain").textContent = msg;
-  $("stepNo").textContent = "Bước 0/0";
-  [...$("code").children].forEach((li) => li.classList.remove("hl"));
-  $("vars").innerHTML = "";
-  RenderArray.draw(cv, blankStep(input.array), drawOpts());
-}
-
-function load(algo, input) {
-  state.algo = algo; state.input = input; state.bad = null;
-  $("arrInput").value = input.array.join(", ");
-  $("keyInput").value = input.key;
-  $("code").innerHTML = ALGOS[algo].code.map(l => `<li>${l.replace(/</g, "&lt;")}</li>`).join("");
-  $("bigO").textContent = ALGOS[algo].bigO;
-  renderQuiz();
-  if (algo === "bin" && !isSorted(input.array)) {
-    showError("Dãy chưa sắp xếp tăng dần nên không dùng được tìm kiếm nhị phân. Hãy nhập dãy tăng dần hoặc chọn tìm kiếm tuần tự.", input);
-    return;
-  }
-  $("inputErr").textContent = "";
-  $("btnPlay").disabled = false;
-  player.setSteps(ALGOS[algo].gen(input.array, input.key));
-}
-
-function refresh() {   // vẽ lại khi đổi cỡ màn hình hoặc chế độ trình chiếu
-  if (player.steps.length) player.redraw();
-  else if (state.bad) RenderArray.draw(cv, blankStep(state.bad.array), drawOpts());
-}
-
-function parseArray(txt) {
-  const parts = txt.split(/[\s,;]+/).filter(Boolean);
-  if (parts.length < 2 || parts.length > 12) return "Cần từ 2 đến 12 số.";
-  const nums = parts.map(Number);
-  if (nums.some(v => !Number.isInteger(v) || v < 0 || v > 99)) return "Chỉ dùng số nguyên từ 0 đến 99, cách nhau bằng dấu phẩy.";
-  return nums;
-}
-function parseKey(txt) {
-  const t = txt.trim(), v = Number(t);
-  return (t === "" || !Number.isInteger(v) || v < 0 || v > 99) ? "Giá trị cần tìm K phải là số nguyên từ 0 đến 99." : v;
-}
-
-function useTyped() {
-  const arr = parseArray($("arrInput").value);
-  if (typeof arr === "string") { $("inputErr").textContent = arr; return; }
-  const key = parseKey($("keyInput").value);
-  if (typeof key === "string") { $("inputErr").textContent = key; return; }
-  state.custom = { array: arr, key };
-  load(state.algo, state.custom);
-}
-$("btnUse").onclick = useTyped;
-[$("arrInput"), $("keyInput")].forEach(el => el.addEventListener("keydown", (e) => { if (e.key === "Enter") useTyped(); }));
-
-$("btnRandom").onclick = () => {
-  const n = 6 + Math.floor(Math.random() * 5), set = new Set();
+function randomInput(rule, algo) {
+  const n = 6 + Math.floor(Math.random() * 5), set = new Set();   // 6 đến 10 phần tử không trùng
   while (set.size < n) set.add(1 + Math.floor(Math.random() * 40));
-  let arr = [...set];
-  if (state.algo === "bin") arr.sort((x, y) => x - y);
-  let key = arr[Math.floor(Math.random() * n)];                       // thường là giá trị có trong dãy
+  const array = [...set];
+  if (algo && algo.id === "nhi-phan") array.sort((x, y) => x - y);   // tìm nhị phân: dãy phải đã sắp xếp
+  let key = array[Math.floor(Math.random() * n)];                    // thường là giá trị có trong dãy
   if (Math.random() < 0.25) { do { key = 1 + Math.floor(Math.random() * 40); } while (set.has(key)); }   // thỉnh thoảng là giá trị không có
-  state.custom = { array: arr, key };
-  load(state.algo, state.custom);
-};
-$("btnDefault").onclick = () => { state.custom = null; load(state.algo, DEFAULTS[state.algo]); };
+  return { array, key };
+}
 
-const QUIZ = {
-  seq: [
-    { q: "Tìm kiếm tuần tự giá trị 7 trong mảng [4, 9, 7, 2, 7]. Thuật toán trả về chỉ số nào?",
-      opts: ["3", "4", "2"], a: 2, why: "Thuật toán dừng ngay khi gặp 7 lần đầu tiên, tại A[2] (chỉ số bắt đầu từ 0)." },
-    { q: "Tìm kiếm tuần tự trên mảng n phần tử, trường hợp xấu nhất cần bao nhiêu phép so sánh?",
-      opts: ["n", "n / 2", "khoảng log₂(n)"], a: 0, why: "Khi K nằm cuối mảng hoặc không có trong mảng, phải so sánh với cả n phần tử." }
-  ],
-  bin: [
-    { q: "Điều kiện bắt buộc để dùng được tìm kiếm nhị phân là gì?",
-      opts: ["Mảng có số phần tử chẵn", "Mảng đã được sắp xếp", "Mảng không có giá trị trùng nhau"], a: 1,
-      why: "Tìm kiếm nhị phân dựa vào thứ tự: so K với phần tử giữa để biết bỏ nửa trái hay nửa phải." },
-    { q: "Tìm nhị phân K = 9 trong [1, 3, 4, 7, 8, 9, 10]. Lần so sánh đầu tiên là với phần tử nào?",
-      opts: ["9", "4", "7"], a: 2, why: "left = 0, right = 6 nên mid = (0 + 6) // 2 = 3 và A[3] = 7. Vì 9 > 7 nên left ← 4, tìm tiếp ở nửa phải." },
-    { q: "Mảng đã sắp có 1000 phần tử. Tìm kiếm nhị phân cần tối đa khoảng bao nhiêu lần so sánh?",
-      opts: ["10", "100", "500"], a: 0,
-      why: "Mỗi lần so sánh bỏ đi một nửa: 1000, 500, 250, 125... đến 1. Vì 2¹⁰ = 1024 nên cần khoảng 10 lần." }
+/* Nội dung dự phòng: dùng khi chưa có data/modules/tim-kiem.json, data/quiz/tim-kiem.json, data/glossary.json
+   trên repo, hoặc khi mở trang trực tiếp bằng file://. Khi các file trong data/ đã có, trang đọc từ data/. */
+const FALLBACK = {
+  module: {
+    id: "tim-kiem", title: "Tìm kiếm", order: 3, level: "bat-buoc", sgk: "Tin học 11, Bài 19–20",
+    intro: "Tìm kiếm là xác định một giá trị K có trong mảng hay không và nằm ở vị trí nào. Đặt hai cách tìm cạnh nhau để so số bước.",
+    defaultInput: { array: [1, 4, 7, 8, 3, 9, 10], key: 9 },
+    inputRule: { minLength: 2, maxLength: 12, minValue: 0, maxValue: 99 },
+    algorithms: [
+      { id: "tuan-tu", name: "Tìm kiếm tuần tự",
+        defaultInput: { array: [1, 4, 7, 8, 3, 9, 10], key: 9 },
+        pseudocode: ["for i ← 0 đến n−1:", "  nếu A[i] = K: trả về i", "trả về −1  (không tìm thấy)"],
+        python: ["def LinearSearch(A, K):", "    n = len(A)", "    for i in range(0, n):", "        if A[i] == K:", "            return i", "    return -1"],
+        complexity: "Trường hợp xấu nhất phải so sánh với cả n phần tử: O(n).",
+        counterLabels: { cmp: "Số phép so sánh" } },
+      { id: "nhi-phan", name: "Tìm kiếm nhị phân",
+        defaultInput: { array: [1, 3, 4, 7, 8, 9, 10], key: 9 },
+        pseudocode: ["left ← 0;  right ← n−1", "while left ≤ right:", "  mid ← (left + right) // 2", "  nếu A[mid] = K: trả về mid",
+                     "  nếu A[mid] < K: left ← mid + 1", "  ngược lại: right ← mid − 1", "trả về −1  (không tìm thấy)"],
+        python: ["def BinarySearch(A, K):", "    left, right = 0, len(A) - 1", "    while left <= right:", "        mid = (left + right) // 2",
+                 "        if A[mid] == K:", "            return mid", "        if A[mid] < K:", "            left = mid + 1", "        else:",
+                 "            right = mid - 1", "    return -1"],
+        complexity: "Mỗi lần so sánh loại bỏ một nửa đoạn còn lại, nên chỉ cần khoảng log₂(n) lần: O(log n). Chỉ dùng được khi mảng đã sắp xếp. Mỗi vòng lặp tính một lần so sánh A[mid] với K.",
+        counterLabels: { cmp: "Số phép so sánh" } }
+    ],
+    glossary: ["tim-kiem", "gia-tri-can-tim", "tim-kiem-tuan-tu", "tim-kiem-nhi-phan", "day-da-sap-xep", "phep-so-sanh", "chi-so", "truong-hop-xau-nhat", "do-phuc-tap"]
+  },
+  quiz: {
+    module: "tim-kiem",
+    questions: [
+      { id: "tim-kiem-01", algorithm: "nhi-phan", level: "nhan-biet",
+        question: "Điều kiện bắt buộc để dùng được tìm kiếm nhị phân là gì?",
+        options: ["Mảng có số phần tử chẵn", "Mảng đã được sắp xếp", "Mảng không có giá trị trùng nhau"], answer: 1,
+        explain: "Tìm kiếm nhị phân dựa vào thứ tự: so K với phần tử giữa để biết bỏ nửa trái hay nửa phải." },
+      { id: "tim-kiem-02", algorithm: "tuan-tu", level: "thong-hieu",
+        question: "Tìm kiếm tuần tự giá trị 7 trong mảng [4, 9, 7, 2, 7]. Thuật toán trả về chỉ số nào?",
+        options: ["3", "4", "2"], answer: 2,
+        explain: "Thuật toán dừng ngay khi gặp 7 lần đầu tiên, tại A[2] (chỉ số bắt đầu từ 0)." },
+      { id: "tim-kiem-03", algorithm: "tuan-tu", level: "thong-hieu",
+        question: "Tìm kiếm tuần tự trên mảng n phần tử, trường hợp xấu nhất cần bao nhiêu phép so sánh?",
+        options: ["n", "n / 2", "khoảng log₂(n)"], answer: 0,
+        explain: "Khi K nằm cuối mảng hoặc không có trong mảng, phải so sánh với cả n phần tử." },
+      { id: "tim-kiem-04", algorithm: "nhi-phan", level: "van-dung",
+        question: "Tìm nhị phân K = 9 trong [1, 3, 4, 7, 8, 9, 10]. Lần so sánh đầu tiên là với phần tử nào?",
+        options: ["9", "4", "7"], answer: 2,
+        explain: "left = 0, right = 6 nên mid = (0 + 6) // 2 = 3 và A[3] = 7. Vì 9 > 7 nên left ← 4, tìm tiếp ở nửa phải." },
+      { id: "tim-kiem-05", algorithm: "nhi-phan", level: "van-dung",
+        question: "Mảng đã sắp có 1000 phần tử. Tìm kiếm nhị phân cần tối đa khoảng bao nhiêu lần so sánh?",
+        options: ["10", "100", "500"], answer: 0,
+        explain: "Mỗi lần so sánh bỏ đi một nửa số phần tử còn lại: 1000, 500, 250, 125 và cứ thế đến 1. Vì 2¹⁰ = 1024 nên cần khoảng 10 lần." }
+    ]
+  },
+  glossary: [
+    { id: "tim-kiem", vi: "Tìm kiếm", en: "Search", definition: "Xác định một giá trị có trong mảng hay không và nếu có thì ở vị trí nào." },
+    { id: "gia-tri-can-tim", vi: "Giá trị cần tìm", en: "Target (key)", definition: "Giá trị K mà thuật toán tìm kiếm cần xác định vị trí trong mảng." },
+    { id: "tim-kiem-tuan-tu", vi: "Tìm kiếm tuần tự", en: "Linear search", definition: "Lần lượt so sánh K với từng phần tử từ đầu mảng cho đến khi gặp hoặc hết mảng." },
+    { id: "tim-kiem-nhi-phan", vi: "Tìm kiếm nhị phân", en: "Binary search", definition: "Trên mảng đã sắp, so K với phần tử giữa rồi bỏ đi một nửa không chứa K, lặp lại." },
+    { id: "day-da-sap-xep", vi: "Mảng đã sắp xếp", en: "Sorted array", definition: "Mảng mà các phần tử đã theo đúng một thứ tự; là điều kiện để tìm kiếm nhị phân." },
+    { id: "phep-so-sanh", vi: "Phép so sánh", en: "Comparison", definition: "Kiểm tra quan hệ lớn hơn, nhỏ hơn hoặc bằng giữa hai giá trị." },
+    { id: "chi-so", vi: "Chỉ số", en: "Index", definition: "Số thứ tự xác định vị trí của phần tử trong mảng, bắt đầu từ 0." },
+    { id: "truong-hop-xau-nhat", vi: "Trường hợp xấu nhất", en: "Worst case", definition: "Dữ liệu khiến thuật toán phải làm nhiều bước nhất." },
+    { id: "do-phuc-tap", vi: "Độ phức tạp thời gian", en: "Time complexity", definition: "Cách số bước của thuật toán tăng lên khi số phần tử n tăng, viết dạng O(n), O(n²)." }
   ]
 };
-function renderQuiz() {
-  const qs = QUIZ[state.algo];
-  $("quiz").innerHTML = qs.map((q, qi) => `
-    <div class="q"><p>${qi + 1}. ${q.q}</p>
-      ${q.opts.map((o, oi) => `<label><input type="radio" name="q${qi}" value="${oi}"> ${o}</label>`).join("")}
-      <div class="fb" id="fb${qi}" aria-live="polite"></div></div>`).join("");
-  qs.forEach((q, qi) => {
-    document.querySelectorAll(`input[name="q${qi}"]`).forEach(inp => inp.onchange = () => {
-      inp.closest(".q").querySelectorAll("label").forEach(l => l.classList.remove("right-ans", "wrong-ans"));
-      const ok = +inp.value === q.a;
-      inp.parentElement.classList.add(ok ? "right-ans" : "wrong-ans");
-      $("fb" + qi).textContent = (ok ? "Đúng rồi. " : "Chưa đúng. ") + q.why;
-    });
-  });
-}
 
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 2600); }
-
-function markDone() {   // Vãng lai: lưu tiến trình trên trình duyệt (có thể bị chặn, nên bọc try/catch)
-  try { localStorage.setItem("progress.search", "done"); } catch (e) {}
-  $("doneMark").textContent = "✓ đã học";
-}
-try { if (localStorage.getItem("progress.search") === "done") $("doneMark").textContent = "✓ đã học"; } catch (e) {}
-
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  load(b.dataset.algo, state.custom || DEFAULTS[b.dataset.algo]);
+Lesson.mount({
+  id: "tim-kiem", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK,
+  parseInput, formatInput, randomInput,
+  inputLabel: "Dãy số ; K = giá trị cần tìm (2–12 số, 0–99):"
 });
-document.querySelectorAll(".collapse-btn").forEach(b => b.onclick = () => {
-  const card = $(b.dataset.target); card.classList.toggle("collapsed");
-  b.textContent = card.classList.contains("collapsed") ? "Mở" : "Thu gọn";
-});
-$("btnGlossary").onclick = () => $("glossary").showModal();
-$("btnLogin").onclick = () => toast("Bản demo chưa có tài khoản. Bạn vẫn học đầy đủ mà không cần đăng nhập.");
-$("btnPresent").onclick = () => {
-  const on = document.body.classList.toggle("present");
-  $("btnPresent").setAttribute("aria-pressed", on);
-  $("btnPresent").textContent = on ? "Thoát trình chiếu" : "Chế độ trình chiếu";
-  refresh();
-};
-new ResizeObserver(refresh).observe(cv);
-
-load("seq", DEFAULTS.seq);
 </script>
 </body>
 </html>
-
