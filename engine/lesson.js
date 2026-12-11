@@ -36,7 +36,7 @@
   const LESSONS = [
     { id: "mang", title: "Mảng", ready: false },
     { id: "sap-xep", title: "Sắp xếp", ready: true },
-    { id: "tim-kiem", title: "Tìm kiếm", ready: false },
+    { id: "tim-kiem", title: "Tìm kiếm", ready: true },
     { id: "de-quy", title: "Đệ quy", ready: false },
     { id: "chia-de-tri", title: "Chia để trị", ready: false },
     { id: "cay-nhi-phan", title: "Cây nhị phân", ready: false },
