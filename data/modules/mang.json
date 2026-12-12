@@ -1,0 +1,137 @@
+{
+  "id": "mang",
+  "title": "Mảng",
+  "order": 1,
+  "level": "bat-buoc",
+  "sgk": "Tin học 11, Bài 17–18",
+  "intro": "Mảng một chiều là dãy các phần tử, mỗi phần tử được truy cập bằng chỉ số bắt đầu từ 0, ví dụ A[0]. Mảng hai chiều gồm các hàng và cột, mỗi phần tử được xác định bằng hai chỉ số: chỉ số hàng viết trước, chỉ số cột viết sau, ví dụ A[i][j]. Bấm Tới để xem chương trình duyệt qua từng phần tử.",
+  "defaultInput": [7, 2, 9, 4, 6, 1],
+  "inputRule": { "minLength": 2, "maxLength": 10, "minValue": 0, "maxValue": 99 },
+  "algorithms": [
+    {
+      "id": "tong",
+      "name": "Tính tổng",
+      "pseudocode": [
+        "total ← 0",
+        "for i ← 0 đến n−1:",
+        "  total ← total + A[i]",
+        "in ra total / n"
+      ],
+      "python": [
+        "total = 0",
+        "for i in range(len(A)):",
+        "    total = total + A[i]",
+        "print(total / len(A))"
+      ],
+      "complexity": "Duyệt qua mỗi phần tử đúng một lần: n phép cộng, độ phức tạp O(n).",
+      "counterLabels": { "cmp": "Số phần tử đã duyệt" }
+    },
+    {
+      "id": "lon-nhat",
+      "name": "Tìm giá trị lớn nhất",
+      "pseudocode": [
+        "Max ← A[0]",
+        "for i ← 0 đến n−1:",
+        "  nếu Max < A[i]:",
+        "    Max ← A[i]"
+      ],
+      "python": [
+        "Max = A[0]",
+        "for i in range(len(A)):",
+        "    if Max < A[i]:",
+        "        Max = A[i]"
+      ],
+      "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).",
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    },
+    {
+      "id": "nho-nhat",
+      "name": "Tìm giá trị nhỏ nhất",
+      "pseudocode": [
+        "Min ← A[0]",
+        "for i ← 0 đến n−1:",
+        "  nếu Min > A[i]:",
+        "    Min ← A[i]"
+      ],
+      "python": [
+        "Min = A[0]",
+        "for i in range(len(A)):",
+        "    if Min > A[i]:",
+        "        Min = A[i]"
+      ],
+      "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).",
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    },
+    {
+      "id": "dem",
+      "name": "Bài tập: đếm số phần tử lớn hơn k",
+      "status": "bai-tap-tu-thuc-hien",
+      "note": "Bài 17, Luyện tập 1, trang 85. SGK không cung cấp lời giải.",
+      "pseudocode": [
+        "d ← 0",
+        "for i ← 0 đến n−1:",
+        "  nếu A[i] > k: d ← d + 1",
+        "kết thúc: d là số phần tử lớn hơn k"
+      ],
+      "complexity": "Cần đúng n phép so sánh, độ phức tạp O(n).",
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    },
+    {
+      "id": "tong-hai-chieu",
+      "name": "Tổng từng hàng của mảng hai chiều",
+      "defaultInput": [[1, 2, 3], [4, 5, 6]],
+      "pseudocode": [
+        "for i ← 0 đến n−1:  (n là số hàng)",
+        "  total ← 0",
+        "  for j ← 0 đến (số cột của hàng i)−1:",
+        "    total ← total + marks_all[i][j]"
+      ],
+      "python": [
+        "for i in range(n):",
+        "    total = 0",
+        "    for j in range(len(marks_all[i])):",
+        "        total = total + marks_all[i][j]"
+      ],
+      "complexity": "Mảng m hàng, n cột có m × n phần tử, mỗi phần tử cộng một lần: O(m × n).",
+      "counterLabels": { "cmp": "Số phần tử đã duyệt" }
+    },
+    {
+      "id": "duyet-ma-tran",
+      "name": "Duyệt và in ma trận",
+      "defaultInput": [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+      "pseudocode": [
+        "for i ← 0 đến 2:",
+        "  for j ← 0 đến 2:",
+        "    in A[i][j], không xuống dòng",
+        "  xuống dòng"
+      ],
+      "python": [
+        "for i in range(3):",
+        "    for j in range(3):",
+        "        print(A[i][j], end=' ')",
+        "    print()"
+      ],
+      "counterLabels": { "cmp": "Số phần tử đã duyệt" }
+    },
+    {
+      "id": "trung-binh-hang",
+      "name": "Trung bình từng hàng",
+      "defaultInput": [[4, 5, 6], [1, 2, 3], [7, 8, 9]],
+      "note": "Đoạn code nằm trong vòng lặp duyệt từng hàng i, sau khi đã tính total của hàng đó; max_avg và index_max_avg được khởi tạo trước vòng lặp.",
+      "pseudocode": [
+        "avg ← total / (số cột của hàng i)",
+        "nếu max_avg < avg:",
+        "  max_avg ← avg",
+        "  index_max_avg ← i"
+      ],
+      "python": [
+        "avg = total / len(marks_all[i])",
+        "if max_avg < avg:",
+        "    max_avg = avg",
+        "    index_max_avg = i"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    }
+  ],
+  "glossary": ["mang", "mang-mot-chieu", "mang-hai-chieu", "phan-tu", "chi-so", "do-dai-mang", "hang", "cot", "duyet-mang", "bien", "gia-tri-lon-nhat", "gia-tri-nho-nhat", "thuat-toan"]
+}
