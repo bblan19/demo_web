@@ -5,7 +5,7 @@
   "level": "bat-buoc",
   "sgk": "Tin học 11, Bài 21–22",
   "intro": "Sắp xếp là đưa các phần tử của mảng về đúng thứ tự, ở đây là tăng dần. SGK trình bày ba thuật toán: sắp xếp chèn (chèn từng phần tử vào đúng vị trí trong dãy con đã sắp xếp phía trước), sắp xếp chọn (mỗi bước chọn phần tử nhỏ nhất của phần chưa sắp để đổi chỗ với A[i]) và sắp xếp nổi bọt (so sánh hai phần tử cạnh nhau, chưa đúng thứ tự thì đổi chỗ). Chọn một thuật toán và bấm Tới để xem từng bước.",
-  "defaultInput": [5, 3, 8, 1, 9, 2],
+  "defaultInput": [5, 3, 9, 7, 2],
   "inputRule": { "minLength": 2, "maxLength": 10, "minValue": 0, "maxValue": 99 },
   "algorithms": [
     {
