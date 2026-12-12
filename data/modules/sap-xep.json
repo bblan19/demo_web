@@ -1,0 +1,83 @@
+{
+  "id": "sap-xep",
+  "title": "Sắp xếp",
+  "order": 2,
+  "level": "bat-buoc",
+  "sgk": "Tin học 11, Bài 21–22",
+  "intro": "Sắp xếp là đưa các phần tử của mảng về đúng thứ tự, ở đây là tăng dần. SGK trình bày ba thuật toán: sắp xếp chèn (chèn từng phần tử vào đúng vị trí trong dãy con đã sắp xếp phía trước), sắp xếp chọn (mỗi bước chọn phần tử nhỏ nhất của phần chưa sắp để đổi chỗ với A[i]) và sắp xếp nổi bọt (so sánh hai phần tử cạnh nhau, chưa đúng thứ tự thì đổi chỗ). Chọn một thuật toán và bấm Tới để xem từng bước.",
+  "defaultInput": [5, 3, 8, 1, 9, 2],
+  "inputRule": { "minLength": 2, "maxLength": 10, "minValue": 0, "maxValue": 99 },
+  "algorithms": [
+    {
+      "id": "bubble",
+      "name": "Sắp xếp nổi bọt",
+      "note": "Đối chiếu với hàm BubbleSort(A) trong SGK (tr.103).",
+      "pseudocode": [
+        "for i ← 0 đến n−2:",
+        "  for j ← 0 đến n−2−i:",
+        "    nếu A[j] > A[j+1]:",
+        "      đổi chỗ A[j] và A[j+1]",
+        "kết thúc"
+      ],
+      "python": [
+        "def BubbleSort(A):",
+        "    n = len(A)",
+        "    for i in range(0, n - 1):",
+        "        for j in range(0, n - 1 - i):",
+        "            if A[j] > A[j + 1]:",
+        "                A[j], A[j + 1] = A[j + 1], A[j]"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" }
+    },
+    {
+      "id": "selection",
+      "name": "Sắp xếp chọn",
+      "note": "Biến iMin lưu chỉ số của phần tử nhỏ nhất; thống nhất với hàm SelectionSort(A) trong SGK (tr.102).",
+      "pseudocode": [
+        "for i ← 0 đến n−2:",
+        "  iMin ← i",
+        "  for j ← i+1 đến n−1:",
+        "    nếu A[j] < A[iMin]: iMin ← j",
+        "  đổi chỗ A[i] và A[iMin]",
+        "kết thúc"
+      ],
+      "python": [
+        "def SelectionSort(A):",
+        "    n = len(A)",
+        "    for i in range(0, n - 1):",
+        "        iMin = i",
+        "        for j in range(i + 1, n):",
+        "            if A[j] < A[iMin]:",
+        "                iMin = j",
+        "        A[i], A[iMin] = A[iMin], A[i]"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" }
+    },
+    {
+      "id": "insertion",
+      "name": "Sắp xếp chèn",
+      "note": "Biến value lưu giá trị A[i] đang được chèn; thống nhất với hàm InsertionSort(A) trong SGK (tr.100).",
+      "pseudocode": [
+        "for i ← 1 đến n−1:",
+        "  value ← A[i];  j ← i−1",
+        "  while j ≥ 0 và A[j] > value:",
+        "    A[j+1] ← A[j];  j ← j−1",
+        "  A[j+1] ← value",
+        "kết thúc"
+      ],
+      "python": [
+        "def InsertionSort(A):",
+        "    n = len(A)",
+        "    for i in range(1, n):",
+        "        value = A[i]",
+        "        j = i - 1",
+        "        while j >= 0 and A[j] > value:",
+        "            A[j + 1] = A[j]",
+        "            j = j - 1",
+        "        A[j + 1] = value"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần dịch phần tử" }
+    }
+  ],
+  "glossary": ["mang", "phan-tu", "chi-so", "thuat-toan", "ma-gia", "sap-xep", "tang-dan", "phep-so-sanh", "doi-cho", "luot", "sap-xep-noi-bot", "sap-xep-chon", "sap-xep-chen"]
+}

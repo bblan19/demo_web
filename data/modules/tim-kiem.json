@@ -1,0 +1,61 @@
+{
+  "id": "tim-kiem",
+  "title": "Tìm kiếm",
+  "order": 3,
+  "level": "bat-buoc",
+  "sgk": "Tin học 11, Bài 19–20",
+  "intro": "Tìm kiếm là xác định giá trị cần tìm có trong dãy hay không và nằm ở vị trí nào. Tìm kiếm tuần tự duyệt lần lượt các phần tử từ đầu đến cuối để tìm phần tử có giá trị bằng giá trị cần tìm. Tìm kiếm nhị phân áp dụng cho dãy đã sắp xếp theo thứ tự xác định; sau mỗi bước lặp, phạm vi tìm kiếm được thu hẹp dần.",
+  "defaultInput": { "array": [1, 4, 7, 8, 3, 9, 10], "key": 9 },
+  "inputRule": { "minLength": 2, "maxLength": 12, "minValue": 0, "maxValue": 99 },
+  "algorithms": [
+    {
+      "id": "tuan-tu",
+      "name": "Tìm kiếm tuần tự",
+      "defaultInput": { "array": [1, 4, 7, 8, 3, 9, 10], "key": 9 },
+      "pseudocode": [
+        "for i ← 0 đến n−1:",
+        "  nếu A[i] = K: trả về i",
+        "trả về −1  (không tìm thấy)"
+      ],
+      "python": [
+        "def LinearSearch(A, K):",
+        "    for i in range(len(A)):",
+        "        if A[i] == K:",
+        "            return i",
+        "    return -1"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    },
+    {
+      "id": "nhi-phan",
+      "name": "Tìm kiếm nhị phân",
+      "defaultInput": { "array": [1, 3, 4, 7, 8, 9, 10], "key": 9 },
+      "note": "Chỉ áp dụng cho dãy đã sắp xếp. Khi viết mã cụ thể, điều kiện cập nhật biên left và right phụ thuộc vào chiều sắp xếp của dãy. Với dãy tăng dần (như hàm BinarySearch(A, K)): nếu A[mid] < K thì left = mid + 1, ngược lại right = mid - 1. Với dãy giảm dần, chiều so sánh đảo ngược: nếu A[mid] > K thì left = mid + 1, ngược lại right = mid - 1. Mã Python mô phỏng ở đây áp dụng cho dãy tăng dần.",
+      "pseudocode": [
+        "left ← 0;  right ← n−1",
+        "while left ≤ right:",
+        "  mid ← (left + right) // 2",
+        "  nếu A[mid] = K: trả về mid",
+        "  nếu A[mid] < K: left ← mid + 1",
+        "  ngược lại: right ← mid − 1",
+        "trả về −1  (không tìm thấy)"
+      ],
+      "python": [
+        "def BinarySearch(A, K):",
+        "    left = 0",
+        "    right = len(A) - 1",
+        "    while left <= right:",
+        "        mid = (left + right) // 2",
+        "        if A[mid] == K:",
+        "            return mid",
+        "        elif A[mid] < K:",
+        "            left = mid + 1",
+        "        else:",
+        "            right = mid - 1",
+        "    return -1"
+      ],
+      "counterLabels": { "cmp": "Số phép so sánh" }
+    }
+  ],
+  "glossary": ["tim-kiem", "gia-tri-can-tim", "tim-kiem-tuan-tu", "tim-kiem-nhi-phan", "day-da-sap-xep", "phep-so-sanh", "chi-so"]
+}
