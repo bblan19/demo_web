@@ -24,7 +24,41 @@
         "print(total / len(A))"
       ],
       "complexity": "Duyệt qua mỗi phần tử đúng một lần: n phép cộng, độ phức tạp O(n).",
-      "counterLabels": { "cmp": "Số phần tử đã duyệt" }
+      "counterLabels": { "cmp": "Số phần tử đã duyệt" },
+      "theory": {
+        "what": "Tính tổng là duyệt lần lượt từng phần tử của mảng và cộng dồn vào một biến, thường đặt tên là `total`. Có tổng rồi thì chia cho số phần tử n để được giá trị trung bình.",
+        "idea": "Giống cộng điểm cả lớp: đọc từng bạn một và cộng dần vào tổng.",
+        "tags": ["Duyệt mảng", "O(n)"],
+        "steps": [
+          "Gán `total = 0`.",
+          "Duyệt `i` từ 0 đến n − 1.",
+          "Cộng `A[i]` vào `total`.",
+          "Hết vòng lặp, in ra `total / n` là giá trị trung bình."
+        ]
+      },
+      "practice": {
+        "fn": "tinh_tong",
+        "task": "Viết hàm `tinh_tong(A)` trả về tổng các phần tử của danh sách `A` bằng cách duyệt và cộng dồn.",
+        "example": "tinh_tong([7, 2, 9, 4, 6, 1]) → 29",
+        "starter": [
+          "def tinh_tong(A):",
+          "    total = 0",
+          "    # Cộng dồn từng phần tử vào total",
+          "",
+          "    return total"
+        ],
+        "hint": "Dùng for i in range(len(A)): total = total + A[i].",
+        "forbid": ["sum("],
+        "tests": [
+          { "args": [[7, 2, 9, 4, 6, 1]], "expect": 29 },
+          { "args": [[5]], "expect": 5 },
+          { "args": [[0, 0]], "expect": 0 },
+          { "args": [[10, 20, 30]], "expect": 60 },
+          { "args": [[99, 1]], "expect": 100 },
+          { "args": [[3, 3, 3, 3]], "expect": 12 },
+          { "args": [[12, 5, 8, 40, 2]], "expect": 67 }
+        ]
+      }
     },
     {
       "id": "lon-nhat",
@@ -42,7 +76,42 @@
         "        Max = A[i]"
       ],
       "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).",
-      "counterLabels": { "cmp": "Số phép so sánh" }
+      "counterLabels": { "cmp": "Số phép so sánh" },
+      "theory": {
+        "what": "Tìm giá trị lớn nhất: lấy phần tử đầu tiên làm `Max`, rồi duyệt mảng; gặp phần tử nào lớn hơn `Max` thì gán `Max` bằng phần tử đó.",
+        "idea": "Giống tìm bạn cao nhất lớp: giữ người cao nhất đến lúc này, gặp ai cao hơn thì thay.",
+        "tags": ["Duyệt mảng", "So sánh và cập nhật", "O(n)"],
+        "steps": [
+          "Gán `Max = A[0]`.",
+          "Duyệt `i` từ 0 đến n − 1.",
+          "Nếu `Max < A[i]` thì gán `Max = A[i]`.",
+          "Hết vòng lặp, `Max` là giá trị lớn nhất."
+        ]
+      },
+      "practice": {
+        "fn": "tim_max",
+        "task": "Viết hàm `tim_max(A)` trả về giá trị lớn nhất của danh sách `A` (A có ít nhất một phần tử).",
+        "example": "tim_max([7, 2, 9, 4, 6, 1]) → 9",
+        "starter": [
+          "def tim_max(A):",
+          "    Max = A[0]",
+          "    # Duyệt và cập nhật Max",
+          "",
+          "    return Max"
+        ],
+        "hint": "Trong vòng for, nếu Max < A[i] thì Max = A[i].",
+        "forbid": ["max(", "sorted(", ".sort("],
+        "tests": [
+          { "args": [[7, 2, 9, 4, 6, 1]], "expect": 9 },
+          { "args": [[5]], "expect": 5 },
+          { "args": [[0, 0]], "expect": 0 },
+          { "args": [[10, 20, 30]], "expect": 30 },
+          { "args": [[99, 1]], "expect": 99 },
+          { "args": [[3, 3, 3, 3]], "expect": 3 },
+          { "args": [[12, 5, 8, 40, 2]], "expect": 40 },
+          { "args": [[-3, -8, -1]], "expect": -1 }
+        ]
+      }
     },
     {
       "id": "nho-nhat",
@@ -60,7 +129,42 @@
         "        Min = A[i]"
       ],
       "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).",
-      "counterLabels": { "cmp": "Số phép so sánh" }
+      "counterLabels": { "cmp": "Số phép so sánh" },
+      "theory": {
+        "what": "Tìm giá trị nhỏ nhất: lấy phần tử đầu tiên làm `Min`, rồi duyệt mảng; gặp phần tử nào nhỏ hơn `Min` thì gán `Min` bằng phần tử đó.",
+        "idea": "Giống tìm món rẻ nhất trong thực đơn: nhớ giá rẻ nhất đã thấy, gặp món rẻ hơn thì nhớ món đó.",
+        "tags": ["Duyệt mảng", "So sánh và cập nhật", "O(n)"],
+        "steps": [
+          "Gán `Min = A[0]`.",
+          "Duyệt `i` từ 0 đến n − 1.",
+          "Nếu `Min > A[i]` thì gán `Min = A[i]`.",
+          "Hết vòng lặp, `Min` là giá trị nhỏ nhất."
+        ]
+      },
+      "practice": {
+        "fn": "tim_min",
+        "task": "Viết hàm `tim_min(A)` trả về giá trị nhỏ nhất của danh sách `A` (A có ít nhất một phần tử).",
+        "example": "tim_min([7, 2, 9, 4, 6, 1]) → 1",
+        "starter": [
+          "def tim_min(A):",
+          "    Min = A[0]",
+          "    # Duyệt và cập nhật Min",
+          "",
+          "    return Min"
+        ],
+        "hint": "Trong vòng for, nếu Min > A[i] thì Min = A[i].",
+        "forbid": ["min(", "sorted(", ".sort("],
+        "tests": [
+          { "args": [[7, 2, 9, 4, 6, 1]], "expect": 1 },
+          { "args": [[5]], "expect": 5 },
+          { "args": [[0, 0]], "expect": 0 },
+          { "args": [[10, 20, 30]], "expect": 10 },
+          { "args": [[99, 1]], "expect": 1 },
+          { "args": [[3, 3, 3, 3]], "expect": 3 },
+          { "args": [[12, 5, 8, 40, 2]], "expect": 2 },
+          { "args": [[-3, -8, -1]], "expect": -8 }
+        ]
+      }
     },
     {
       "id": "dem",
@@ -74,7 +178,42 @@
         "kết thúc: d là số phần tử lớn hơn k"
       ],
       "complexity": "Cần đúng n phép so sánh, độ phức tạp O(n).",
-      "counterLabels": { "cmp": "Số phép so sánh" }
+      "counterLabels": { "cmp": "Số phép so sánh" },
+      "theory": {
+        "what": "Đếm số phần tử lớn hơn k: dùng một biến đếm `d` bắt đầu từ 0, duyệt mảng và tăng `d` thêm 1 mỗi khi gặp phần tử lớn hơn k.",
+        "idea": "Giống đếm số bạn được điểm trên 8: đọc từng bài, đủ điều kiện thì đánh dấu thêm một.",
+        "tags": ["Duyệt mảng", "Biến đếm", "O(n)"],
+        "steps": [
+          "Gán `d = 0`.",
+          "Duyệt `i` từ 0 đến n − 1.",
+          "Nếu `A[i] > k` thì tăng `d` thêm 1.",
+          "Hết vòng lặp, `d` là số phần tử lớn hơn k."
+        ]
+      },
+      "practice": {
+        "fn": "dem_lon_hon",
+        "task": "Viết hàm `dem_lon_hon(A, k)` trả về số phần tử của danh sách `A` lớn hơn `k`.",
+        "example": "dem_lon_hon([7, 2, 9, 4, 6, 1], 5) → 3",
+        "starter": [
+          "def dem_lon_hon(A, k):",
+          "    d = 0",
+          "    # Duyệt và đếm",
+          "",
+          "    return d"
+        ],
+        "hint": "Trong vòng for, nếu A[i] > k thì d = d + 1.",
+        "forbid": [],
+        "tests": [
+          { "args": [[7, 2, 9, 4, 6, 1], 5], "expect": 3 },
+          { "args": [[5], 5], "expect": 0 },
+          { "args": [[0, 0], 5], "expect": 0 },
+          { "args": [[10, 20, 30], 5], "expect": 3 },
+          { "args": [[99, 1], 5], "expect": 1 },
+          { "args": [[3, 3, 3, 3], 5], "expect": 0 },
+          { "args": [[12, 5, 8, 40, 2], 5], "expect": 3 },
+          { "args": [[], 3], "expect": 0 }
+        ]
+      }
     },
     {
       "id": "tong-hai-chieu",

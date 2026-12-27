@@ -109,6 +109,41 @@ Giải thích một số trường:
 - complexity hiện trong mục "Xem thêm".
 - glossary là danh sách mã thuật ngữ dùng trong bài, để trang bài học tô màu và cho học sinh bấm xem nghĩa.
 
+### Lý thuyết và bài thực hành của từng thuật toán
+
+Mỗi thuật toán có thể có thêm hai phần. Trang học tự hiện khung **Lý thuyết** ở đầu bài và khung **Thực hành viết code** ở cuối bài khi có các phần này; thiếu phần nào thì khung đó tự ẩn.
+
+```json
+"theory": {
+  "what": "Định nghĩa 2–3 câu.",
+  "idea": "Một câu ví dụ đời thường.",
+  "tags": ["So sánh hai phần tử kề nhau", "O(n²)"],
+  "steps": ["Bước 1 ...", "Bước 2 ...", "Bước 3 ...", "Bước 4 ..."]
+},
+"practice": {
+  "fn": "bubble_sort",
+  "task": "Viết hàm `bubble_sort(A)` sắp xếp danh sách `A` tăng dần ...",
+  "example": "bubble_sort([5, 3, 9, 7, 2]) → [2, 3, 5, 7, 9]",
+  "starter": ["def bubble_sort(A):", "    n = len(A)", "    # Viết code ở đây", "", "    return A"],
+  "hint": "Gợi ý hiện khi học sinh bấm nút Gợi ý.",
+  "forbid": ["sorted(", ".sort("],
+  "inPlace": 0,
+  "tests": [
+    { "args": [[5, 3, 9, 7, 2]], "expect": [2, 3, 5, 7, 9] },
+    { "args": [[]], "expect": [] }
+  ]
+}
+```
+
+- Trong what, steps, task, hint: chữ đặt giữa hai dấu \` (ví dụ \`A[j]\`) hiện thành chữ code.
+- steps nên có đúng 4 bước, mỗi bước một câu ngắn, dùng tên biến giống mã giả.
+- fn là tên hàm học sinh phải viết, chỉ gồm chữ thường, số và dấu gạch dưới.
+- starter là code mẫu ban đầu, mỗi dòng một chuỗi, thụt dòng 4 dấu cách.
+- forbid là các đoạn code không được dùng (ví dụ hàm có sẵn làm thay thuật toán). Code có chứa một đoạn trong đây thì không được nộp.
+- tests: mỗi bộ gồm args (danh sách tham số truyền vào hàm, theo đúng thứ tự) và expect (kết quả đúng). Nên có khoảng 8 bộ, gồm cả trường hợp đặc biệt như dãy rỗng, dãy 1 phần tử, có số trùng.
+- inPlace: hàm sửa trực tiếp tham số thứ mấy (đếm từ 0) mà không return thì ghi số đó, để vẫn chấm được. Ví dụ hàm sắp xếp sửa thẳng A thì ghi 0.
+- Nút **Chạy thử** chạy hàm với bộ tests đầu tiên; nút **Nộp bài** chạy tất cả. Python chạy ngay trên trình duyệt (Pyodide), lần bấm đầu tiên cần tải khoảng 5–15 giây; code chạy quá 6 giây thì tự dừng.
+
 Danh sách các bài cho trang chủ nằm trong file data/modules/index.json.
 
 ## 4. Câu hỏi củng cố: data/quiz/<mã-bài>.json

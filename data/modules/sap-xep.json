@@ -27,7 +27,43 @@
         "            if A[j] > A[j + 1]:",
         "                A[j], A[j + 1] = A[j + 1], A[j]"
       ],
-      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" }
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" },
+      "theory": {
+        "what": "Sắp xếp nổi bọt lặp lại việc so sánh hai phần tử đứng cạnh nhau và đổi chỗ nếu chúng sai thứ tự. Sau mỗi lượt, phần tử lớn nhất của đoạn chưa sắp được đẩy về cuối đoạn.",
+        "idea": "Giống bọt khí trong nước: phần tử lớn dần \"nổi\" lên cuối dãy.",
+        "tags": ["So sánh hai phần tử kề nhau", "O(n²)"],
+        "steps": [
+          "Duyệt từ đầu dãy, so sánh `A[j]` với `A[j+1]`.",
+          "Nếu `A[j] > A[j+1]` thì đổi chỗ hai phần tử.",
+          "Hết một lượt, phần tử cuối của đoạn đang xét đã đúng vị trí; thu hẹp đoạn lại một ô.",
+          "Lặp lại n − 1 lượt thì dãy tăng dần."
+        ]
+      },
+      "practice": {
+        "fn": "bubble_sort",
+        "task": "Viết hàm `bubble_sort(A)` sắp xếp danh sách `A` tăng dần bằng thuật toán sắp xếp nổi bọt, rồi trả về `A`.",
+        "example": "bubble_sort([5, 3, 9, 7, 2]) → [2, 3, 5, 7, 9]",
+        "starter": [
+          "def bubble_sort(A):",
+          "    n = len(A)",
+          "    # Viết code sắp xếp nổi bọt ở đây",
+          "",
+          "    return A"
+        ],
+        "hint": "Dùng hai vòng for lồng nhau. Vòng trong so sánh A[j] với A[j + 1] và đổi chỗ khi A[j] > A[j + 1].",
+        "forbid": ["sorted(", ".sort("],
+        "inPlace": 0,
+        "tests": [
+          { "args": [[5, 3, 9, 7, 2]], "expect": [2, 3, 5, 7, 9] },
+          { "args": [[]], "expect": [] },
+          { "args": [[1]], "expect": [1] },
+          { "args": [[2, 1]], "expect": [1, 2] },
+          { "args": [[4, 4, 1, 3, 1]], "expect": [1, 1, 3, 4, 4] },
+          { "args": [[9, 8, 7, 6, 5, 4, 3]], "expect": [3, 4, 5, 6, 7, 8, 9] },
+          { "args": [[1, 2, 3, 4, 5]], "expect": [1, 2, 3, 4, 5] },
+          { "args": [[45, 2, 43, 37, 4, 5, 47, 3]], "expect": [2, 3, 4, 5, 37, 43, 45, 47] }
+        ]
+      }
     },
     {
       "id": "selection",
@@ -51,7 +87,43 @@
         "                iMin = j",
         "        A[i], A[iMin] = A[iMin], A[i]"
       ],
-      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" }
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đổi chỗ" },
+      "theory": {
+        "what": "Sắp xếp chọn mỗi lượt chọn phần tử nhỏ nhất trong đoạn chưa sắp, rồi đưa nó về đầu đoạn đó bằng một lần đổi chỗ.",
+        "idea": "Giống xếp hàng: tìm bạn thấp nhất trong nhóm còn lại, mời lên đứng đầu.",
+        "tags": ["Chọn phần tử nhỏ nhất", "Mỗi lượt đổi chỗ nhiều nhất một lần", "O(n²)"],
+        "steps": [
+          "Tạm coi `A[i]` là nhỏ nhất: `iMin = i`.",
+          "Duyệt `j` từ i + 1 đến cuối dãy; gặp `A[j] < A[iMin]` thì gán `iMin = j`.",
+          "Đổi chỗ `A[i]` với `A[iMin]` nếu `iMin` khác `i`.",
+          "Tăng `i` và lặp lại đến phần tử áp chót."
+        ]
+      },
+      "practice": {
+        "fn": "selection_sort",
+        "task": "Viết hàm `selection_sort(A)` sắp xếp danh sách `A` tăng dần bằng thuật toán sắp xếp chọn, rồi trả về `A`.",
+        "example": "selection_sort([5, 3, 9, 7, 2]) → [2, 3, 5, 7, 9]",
+        "starter": [
+          "def selection_sort(A):",
+          "    n = len(A)",
+          "    # Viết code sắp xếp chọn ở đây",
+          "",
+          "    return A"
+        ],
+        "hint": "Mỗi lượt i, tìm iMin trong đoạn A[i..n − 1], sau đó đổi chỗ A[i] với A[iMin].",
+        "forbid": ["sorted(", ".sort("],
+        "inPlace": 0,
+        "tests": [
+          { "args": [[5, 3, 9, 7, 2]], "expect": [2, 3, 5, 7, 9] },
+          { "args": [[]], "expect": [] },
+          { "args": [[1]], "expect": [1] },
+          { "args": [[2, 1]], "expect": [1, 2] },
+          { "args": [[4, 4, 1, 3, 1]], "expect": [1, 1, 3, 4, 4] },
+          { "args": [[9, 8, 7, 6, 5, 4, 3]], "expect": [3, 4, 5, 6, 7, 8, 9] },
+          { "args": [[1, 2, 3, 4, 5]], "expect": [1, 2, 3, 4, 5] },
+          { "args": [[45, 2, 43, 37, 4, 5, 47, 3]], "expect": [2, 3, 4, 5, 37, 43, 45, 47] }
+        ]
+      }
     },
     {
       "id": "insertion",
@@ -76,7 +148,43 @@
         "            j = j - 1",
         "        A[j + 1] = value"
       ],
-      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần dịch phần tử" }
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần dịch phần tử" },
+      "theory": {
+        "what": "Sắp xếp chèn chia dãy thành đoạn đã sắp (bên trái) và đoạn chưa sắp. Lần lượt lấy phần tử đầu của đoạn chưa sắp, chèn vào đúng vị trí trong đoạn đã sắp.",
+        "idea": "Giống xếp bài trên tay: rút một lá rồi chèn vào đúng chỗ giữa các lá đã xếp.",
+        "tags": ["Chèn vào đoạn đã sắp", "Nhanh với dãy gần như đã sắp", "O(n²)"],
+        "steps": [
+          "Lấy `value = A[i]`, với `i` chạy từ 1 đến n − 1.",
+          "So sánh `value` với các phần tử bên trái, bắt đầu từ `j = i − 1`.",
+          "Phần tử nào lớn hơn `value` thì dịch sang phải một ô.",
+          "Gặp phần tử ≤ `value` hoặc hết dãy thì đặt `value` vào `A[j+1]`."
+        ]
+      },
+      "practice": {
+        "fn": "insertion_sort",
+        "task": "Viết hàm `insertion_sort(A)` sắp xếp danh sách `A` tăng dần bằng thuật toán sắp xếp chèn, rồi trả về `A`.",
+        "example": "insertion_sort([5, 3, 9, 7, 2]) → [2, 3, 5, 7, 9]",
+        "starter": [
+          "def insertion_sort(A):",
+          "    n = len(A)",
+          "    # Viết code sắp xếp chèn ở đây",
+          "",
+          "    return A"
+        ],
+        "hint": "Lưu value = A[i]. Dùng while dịch các phần tử lớn hơn value sang phải, rồi gán A[j + 1] = value.",
+        "forbid": ["sorted(", ".sort("],
+        "inPlace": 0,
+        "tests": [
+          { "args": [[5, 3, 9, 7, 2]], "expect": [2, 3, 5, 7, 9] },
+          { "args": [[]], "expect": [] },
+          { "args": [[1]], "expect": [1] },
+          { "args": [[2, 1]], "expect": [1, 2] },
+          { "args": [[4, 4, 1, 3, 1]], "expect": [1, 1, 3, 4, 4] },
+          { "args": [[9, 8, 7, 6, 5, 4, 3]], "expect": [3, 4, 5, 6, 7, 8, 9] },
+          { "args": [[1, 2, 3, 4, 5]], "expect": [1, 2, 3, 4, 5] },
+          { "args": [[45, 2, 43, 37, 4, 5, 47, 3]], "expect": [2, 3, 4, 5, 37, 43, 45, 47] }
+        ]
+      }
     }
   ],
   "glossary": ["mang", "phan-tu", "chi-so", "thuat-toan", "ma-gia", "sap-xep", "tang-dan", "phep-so-sanh", "doi-cho", "luot", "sap-xep-noi-bot", "sap-xep-chon", "sap-xep-chen"]
