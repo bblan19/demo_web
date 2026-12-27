@@ -72,7 +72,104 @@
               "type": "string"
             }
           },
-          "defaultInput": {}
+          "defaultInput": {},
+          "python": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "theory": {
+            "type": "object",
+            "description": "Khung Lý thuyết: định nghĩa, ví dụ đời thường, nhãn đặc điểm, các bước hoạt động. Dấu `...` trong chữ hiện thành chữ code.",
+            "required": [
+              "what",
+              "steps"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "what": {
+                "type": "string"
+              },
+              "idea": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "practice": {
+            "type": "object",
+            "description": "Bài thực hành viết code Python, chấm tự động trên trình duyệt.",
+            "required": [
+              "fn",
+              "task",
+              "starter",
+              "tests"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "fn": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_]*$"
+              },
+              "task": {
+                "type": "string"
+              },
+              "example": {
+                "type": "string"
+              },
+              "starter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "hint": {
+                "type": "string"
+              },
+              "forbid": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "inPlace": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Hàm sửa trực tiếp tham số thứ mấy (đếm từ 0) mà không trả về gì thì lấy tham số đó làm kết quả"
+              },
+              "tests": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "args",
+                    "expect"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "args": {
+                      "type": "array"
+                    },
+                    "expect": {}
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

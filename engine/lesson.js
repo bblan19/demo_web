@@ -11,7 +11,8 @@
  * Không tải được file nào (chưa có, hoặc mở trang trực tiếp bằng file://) thì dùng phần fallback
  * mà trang bài đưa vào.
  *
- * Cần nạp trước: engine/player.js, engine/render-array.js; css/giao-dien.css.
+ * Cần nạp trước: engine/khung.js (thanh điều hướng, chân trang dùng chung), engine/player.js,
+ * engine/render-array.js; css/giao-dien.css. Thiếu khung.js thì trang tự dựng thanh trên kiểu cũ.
  *
  * Cách dùng trong modules/<mã-bài>/index.html:
  *   Lesson.mount({
@@ -28,13 +29,21 @@
  *   });
  *
  * Mỗi bước dùng các trường ở docs/dinh-dang-du-lieu.md; khung đọc thêm linePy (dòng Python đang chạy).
+ *
+ * Có engine/robot.js thì hình mô phỏng vẽ bằng robot cần cẩu, không có thì vẽ dạng ô (render-array.js).
+ * Thêm trong cấu hình: found: true  → ô trong done hiện màu xanh ngọc "Tìm thấy" (bài Tìm kiếm).
+ *
+ * Mỗi thuật toán trong data/modules/<mã-bài>.json có thể có thêm:
+ *   theory    khung Lý thuyết: định nghĩa, ví dụ đời thường, các bước hoạt động
+ *   practice  khung Thực hành viết code Python, chấm tự động ngay trên trình duyệt (tải Pyodide khi bấm chạy)
+ * Định dạng hai phần này: docs/dinh-dang-du-lieu.md, mục 3.
  */
 (function (global) {
   "use strict";
 
   /* Lộ trình 9 bài. Bài nào làm xong thì đổi ready thành true. */
   const LESSONS = [
-    { id: "mang", title: "Mảng", ready: false },
+    { id: "mang", title: "Mảng", ready: true },
     { id: "sap-xep", title: "Sắp xếp", ready: true },
     { id: "tim-kiem", title: "Tìm kiếm", ready: true },
     { id: "de-quy", title: "Đệ quy", ready: false },
@@ -93,12 +102,12 @@
     }).join("");
 
     return `
-<header class="topbar">
+${global.Khung ? "" : `<header class="topbar">
   <a class="brand" href="${root}" style="color:inherit;text-decoration:none">Mô phỏng thuật toán Mảng</a>
   <button class="link" id="btnGlossary" type="button">Tra thuật ngữ</button>
   <button class="link" id="btnPresent" type="button" aria-pressed="false">Chế độ trình chiếu</button>
   <button class="btn-outline" id="btnLogin" type="button">Đăng nhập</button>
-</header>
+</header>`}
 
 <main class="layout">
   <nav class="card roadmap" aria-label="Lộ trình">
@@ -113,15 +122,13 @@
     </div>
     ${mod.intro ? `<p class="intro" style="margin:0;color:var(--quiet)">${esc(mod.intro)}</p>` : ""}
 
+    <div class="card theory" id="theory" hidden></div>
+
     <div class="pair">
       <div class="card stage">
-        <canvas id="cv" role="img" aria-label="Hình mô phỏng"></canvas>
-        <div class="legend" aria-label="Chú thích màu">
-          <span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b)"></i>Chưa xét</span>
-          <span><i class="sw" style="background:var(--st-cmp);border-color:var(--st-cmp-b)"></i>Đang so sánh (viền đậm)</span>
-          <span><i class="sw" style="background:var(--st-swap);border-color:var(--st-swap-b);border-style:dashed"></i>Đang đổi chỗ / ghi (viền đứt)</span>
-          <span><i class="sw" style="background:var(--st-done);border-color:var(--st-done-b)"></i>Đã xong (dấu ✓)</span>
-        </div>
+        <canvas id="cv" ${global.RenderRobot ? 'class="robot" ' : ""}role="img" aria-label="Hình mô phỏng"></canvas>
+        <div class="legend" id="legend" aria-label="Chú thích màu"></div>
+        <div class="ml" id="ml" aria-hidden="true"></div>
       </div>
       <div class="card" id="codeCard">
         <div class="code-head">
@@ -155,6 +162,7 @@
         <button id="btnNext" type="button" title="Tới 1 bước (→)">Tới ▶</button>
         <label class="speed">Tốc độ
           <input id="speed" type="range" min="1" max="5" value="3" aria-label="Tốc độ mô phỏng">
+          <output id="speedOut" for="speed">1×</output>
         </label>
       </div>
     </div>
@@ -177,6 +185,21 @@
     <div class="card quiz">
       <h2>Câu hỏi củng cố</h2>
       <div id="quiz"></div>
+    </div>
+
+    <div class="card practice" id="practice" hidden>
+      <div class="task"><h2>Thực hành viết code</h2><div id="task"></div><div id="taskHint"></div></div>
+      <div class="ed">
+        <div class="edh"><span id="fname">bai_tap.py</span><span id="pyState">Python chạy ngay trên trình duyệt</span></div>
+        <div class="edb"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="src" spellcheck="false" aria-label="Khung viết code Python"></textarea></div>
+        <div class="edf">
+          <button type="button" class="btn teal" id="btnRun">▶ Chạy thử</button>
+          <button type="button" class="btn lime" id="btnSubmit">Nộp bài</button>
+          <button type="button" class="btn dim" id="btnStarter">Khôi phục code mẫu</button>
+          <button type="button" class="btn dim" id="btnHint">Gợi ý</button>
+        </div>
+        <pre id="out">Kết quả chạy code sẽ hiện ở đây.</pre>
+      </div>
     </div>
   </section>
 </main>
@@ -217,6 +240,12 @@
 
     document.title = `Bài ${LESSONS.findIndex((l) => l.id === cfg.id) + 1}. ${mod.title} – Mô phỏng thuật toán Mảng`;
     app.innerHTML = skeleton(mod, cfg.id, root);
+    if (global.Khung) {
+      Khung.mount({ root, active: "lo-trinh", actions: [
+        { id: "btnGlossary", label: "Tra thuật ngữ" },
+        { id: "btnPresent", label: "Chế độ trình chiếu", pressed: false }
+      ] });
+    }
 
     const $ = (id) => document.getElementById(id);
     const cv = $("cv");
@@ -241,8 +270,10 @@
     function render(step, info) {
       if (state.anim) state.anim.cancel();
       const present = document.body.classList.contains("present");
-      state.anim = RenderArray.animate(cv, step, info.animate ? info.prev : null,
-        { present, duration: Math.min(450, info.delay * 0.6) });
+      const R = global.RenderRobot || RenderArray;
+      state.anim = R.animate(cv, step, info.animate ? info.prev : null, global.RenderRobot
+        ? { present, found: !!cfg.found, duration: Math.min(1500, info.delay * 0.85) }
+        : { present, duration: Math.min(450, info.delay * 0.6) });
 
       $("explain").textContent = step.explain || "";
       const shown = Array.isArray(step.array) ? step.array.join(", ") : "";
@@ -251,6 +282,10 @@
 
       const hl = state.view === "python" ? step.linePy : step.line;
       [...$("code").children].forEach((li, idx) => li.classList.toggle("hl", idx === hl));
+      const src = state.view === "python" ? state.algo.python : state.algo.pseudocode;
+      $("ml").innerHTML = hl >= 0 && src && src[hl] != null
+        ? `<b class="${state.view === "python" ? "py" : ""}">${state.view === "python" ? "Python" : "Mã giả"} · ${hl + 1}</b>${esc(String(src[hl]).trim())}`
+        : `<span>Dòng code đang chạy sẽ hiện ở đây</span>`;
 
       const labels = state.algo.counterLabels || {};
       const rows = Object.entries(step.vars || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`);
@@ -281,6 +316,7 @@
         b.title = ok ? "" : "Chưa có cách viết này";
         b.setAttribute("aria-selected", String(v === state.view));
       });
+      $("codeCard").classList.toggle("py", state.view === "python");
       const lines = (state.view === "python" ? a.python : a.pseudocode) || [];
       $("code").innerHTML = lines.map((l, i) => `<li><span class="ln">${i + 1}</span>${esc(l)}</li>`).join("");
     }
@@ -308,6 +344,8 @@
       $("bigO").textContent = algo.complexity || "Chưa có nội dung.";
       showCode();
       renderQuiz();
+      showTheory();
+      showPractice();
       player.setSteps(cfg.algorithms[algo.id].gen(input));
     }
 
@@ -362,6 +400,7 @@
     }
     function markDone() {          // Học sinh Vãng lai: tiến trình lưu trên trình duyệt
       store.set("progress." + cfg.id, "done");
+      store.set("progress." + cfg.id + "." + state.algo.id, "done");
       const tag = document.querySelector(`[data-tag="${cfg.id}"]`);
       if (tag) tag.textContent = "✓ đã học";
     }
@@ -376,7 +415,164 @@
       const card = $(b.dataset.target); card.classList.toggle("collapsed");
       b.textContent = card.classList.contains("collapsed") ? "Mở" : "Thu gọn";
     });
+    /* ----- Chú thích màu và ô số tốc độ ----- */
+    const legendItems = [
+      ["idle", "Chưa xét"], ["cmp", "Đang so sánh"], ["swap", "Đổi chỗ / ghi"],
+      cfg.found ? ["swap", "Tìm thấy"] : ["done", "Đã cố định (dấu ✓)"]
+    ];
+    if (cfg.found) legendItems.splice(2, 1);
+    $("legend").innerHTML = legendItems.map(([k, t]) => `<span><i class="sw" style="background:var(--st-${k});border-color:var(--st-${k}-b)"></i>${t}</span>`).join("") +
+      (cfg.found ? `<span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b);opacity:.35"></i>Đã loại</span>` : "");
+    const DEL = (global.Player && Player.DELAYS) || [1600, 1100, 700, 400, 180];
+    const showSpeed = () => {
+      const d = DEL[Math.max(1, Math.min(DEL.length, Number($("speed").value))) - 1];
+      $("speedOut").textContent = (Math.round(700 / d * 10) / 10).toString().replace(".", ",") + "×";
+    };
+    $("speed").addEventListener("input", showSpeed);
+    showSpeed();
+
+    /* ----- Khung Lý thuyết ----- */
+    const fmt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+    function showTheory() {
+      const th = state.algo.theory, box = $("theory");
+      if (!th) { box.hidden = true; return; }
+      box.hidden = false;
+      const nm = String(state.algo.name).replace(/^Bài tập:\s*/i, "");
+      box.innerHTML = `<div class="def"><h2>${esc(nm.charAt(0).toUpperCase() + nm.slice(1))} là gì?</h2><p>${fmt(th.what || "")}</p>` +
+        (th.idea ? `<p class="idea">${fmt(th.idea)}</p>` : "") +
+        (th.tags || []).map((x) => `<span class="pill">${esc(x)}</span>`).join("") +
+        `</div><div class="how"><h2>Cách hoạt động</h2><ol>${(th.steps || []).map((x) => `<li><span>${fmt(x)}</span></li>`).join("")}</ol></div>`;
+    }
+
+    /* ----- Khung Thực hành viết code ----- */
+    const PYODIDE = cfg.pyodide || "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    const codeKey = () => `code.${cfg.id}.${state.algo.id}`;
+    const starterOf = (pr) => (Array.isArray(pr.starter) ? pr.starter.join("\n") : (pr.starter || "")) + "\n";
+    const gut = () => {
+      const n = $("src").value.split("\n").length;
+      $("gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+      $("gut").scrollTop = $("src").scrollTop;
+    };
+    function showPractice() {
+      const pr = state.algo.practice, box = $("practice");
+      if (!pr) { box.hidden = true; return; }
+      box.hidden = false;
+      $("fname").textContent = pr.fn + ".py";
+      const passed = store.get(`practice.${cfg.id}.${state.algo.id}`) === "done";
+      $("task").innerHTML = `<p>${fmt(pr.task || "")}</p>` + (pr.example ? `<p>Ví dụ: <code>${esc(pr.example)}</code></p>` : "") +
+        `<p class="note">${(pr.forbid || []).length ? `Không dùng ${pr.forbid.map((x) => `<code>${esc(x.replace("(", "()"))}</code>`).join(", ")} có sẵn. ` : ""}<b>Chạy thử</b> in kết quả với ví dụ; <b>Nộp bài</b> chấm với ${(pr.tests || []).length} bộ dữ liệu.</p>` +
+        (passed ? `<p><span class="pill ok">Đã nộp đạt ✓</span></p>` : "");
+      $("taskHint").innerHTML = "";
+      $("src").value = store.get(codeKey()) || starterOf(pr);
+      $("out").textContent = "Kết quả chạy code sẽ hiện ở đây.";
+      gut();
+    }
+    $("src").addEventListener("input", () => { gut(); store.set(codeKey(), $("src").value); });
+    $("src").addEventListener("scroll", () => { $("gut").scrollTop = $("src").scrollTop; });
+    $("src").addEventListener("keydown", (e) => {
+      const t = e.target, a = t.selectionStart, b = t.selectionEnd, v = t.value;
+      if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); t.setRangeText("    ", a, b, "end"); t.dispatchEvent(new Event("input")); }
+      else if (e.key === "Enter") {
+        const ls = v.lastIndexOf("\n", a - 1) + 1, cur = v.slice(ls, a);
+        const ind = cur.match(/^ */)[0] + (/:\s*$/.test(cur) ? "    " : "");
+        e.preventDefault(); t.setRangeText("\n" + ind, a, b, "end"); t.dispatchEvent(new Event("input"));
+      }
+    });
+    $("btnStarter").onclick = () => { $("src").value = starterOf(state.algo.practice); store.set(codeKey(), ""); gut(); };
+    $("btnHint").onclick = () => { $("taskHint").innerHTML = `<div class="hint">${fmt(state.algo.practice.hint || "Chưa có gợi ý.")}</div>`; };
+
+    /* Python chạy trong Web Worker để code của học sinh lặp vô hạn cũng không làm treo trang (quá 6 giây thì dừng). */
+    const WORKER = `importScripts(${JSON.stringify(PYODIDE)});
+const ready = loadPyodide();
+ready.then(() => postMessage({ ready: true }), (e) => postMessage({ fatal: String(e) }));
+const last = (e) => String((e && e.message) || e).trim().split("\\n").slice(-1)[0];
+onmessage = async (e) => {
+  const { code, mode, fn, tests, inPlace } = e.data, P = await ready;
+  let out = "";
+  P.setStdout({ batched: (s) => { out += s + "\\n"; } }); P.setStderr({ batched: (s) => { out += s + "\\n"; } });
+  const ns = P.globals.get("dict")();
+  try { P.runPython("import copy", { globals: ns }); P.runPython(code, { globals: ns }); }
+  catch (err) { postMessage({ out, err: last(err) }); return; }
+  if (!ns.has(fn)) { postMessage({ out, err: "Chưa có hàm " + fn + "." }); return; }
+  const call = "_a = copy.deepcopy(list(_args))\\n_r = " + fn + "(*_a)\\n" +
+    (inPlace == null ? "_r" : "_r if _r is not None else _a[" + inPlace + "]");
+  const res = [];
+  for (const t of (mode === "run" ? tests.slice(0, 1) : tests)) {
+    try {
+      ns.set("_args", P.toPy(t.args));
+      const r = P.runPython(call, { globals: ns });
+      const got = r && r.toJs ? r.toJs() : r;
+      if (r && r.destroy) r.destroy();
+      res.push({ args: t.args, got: got === undefined ? null : got, expect: t.expect });
+    } catch (err) { res.push({ args: t.args, err: last(err), expect: t.expect }); }
+  }
+  postMessage({ out, res });
+};`;
+    let wk = null, wkP = null, job = null, busy = false;
+    function worker() {
+      if (wkP) return wkP;
+      $("pyState").textContent = "Đang tải Python…";
+      wkP = new Promise((ok, fail) => {
+        wk = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })));
+        const lt = setTimeout(() => { wk.terminate(); wkP = null; fail("timeout"); }, 60000);
+        wk.onmessage = (e) => {
+          const d = e.data;
+          if (d.ready) { clearTimeout(lt); $("pyState").textContent = "Python sẵn sàng"; ok(wk); }
+          else if (d.fatal) { clearTimeout(lt); wkP = null; fail(d.fatal); }
+          else if (job) { const j = job; job = null; clearTimeout(j.t); j.res(d); }
+        };
+        wk.onerror = (e) => { clearTimeout(lt); wkP = null; fail(e.message || "error"); };
+      });
+      return wkP;
+    }
+    async function runPy(msg) {
+      let w;
+      try { w = await worker(); }
+      catch (e) { $("pyState").textContent = "Chưa tải được Python"; return { err: "Không tải được trình chạy Python. Kiểm tra kết nối mạng rồi thử lại." }; }
+      return new Promise((res) => {
+        const t = setTimeout(() => { w.terminate(); wkP = null; job = null; $("pyState").textContent = "Đã dừng code";
+          res({ err: "Code chạy quá 6 giây, có thể bị vòng lặp vô hạn. Kiểm tra lại điều kiện dừng." }); }, 6000);
+        job = { res, t };
+        w.postMessage(msg);
+      });
+    }
+    const show = (x) => (Array.isArray(x) ? "[" + x.map(show).join(", ") + "]" : x === null ? "None" : String(x));
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    async function grade(mode) {
+      if (busy) return;
+      const pr = state.algo.practice, code = $("src").value;
+      /* "max(" chỉ tính khi là lời gọi hàm riêng, không tính khi nằm trong tên khác như tim_max( */
+      const used = (f) => /^[A-Za-z_]/.test(f)
+        ? new RegExp("(^|[^\\w.])" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(code) : code.includes(f);
+      if (mode === "test" && (pr.forbid || []).some(used)) {
+        $("out").innerHTML = `<span class="fail">Bài này cần tự viết thuật toán, không dùng ${pr.forbid.map(esc).join(", ")}.</span>`; return;
+      }
+      busy = true;
+      $("out").textContent = wkP ? (mode === "run" ? "Đang chạy…" : "Đang chấm…") : "Đang tải Python (lần đầu khoảng 5–15 giây)…";
+      const r = await runPy({ code, mode, fn: pr.fn, tests: pr.tests || [], inPlace: pr.inPlace == null ? null : pr.inPlace });
+      busy = false;
+      if (r.err && !r.res) { $("out").innerHTML = (r.out ? esc(r.out) : "") + `<span class="fail">Lỗi: ${esc(r.err)}</span>`; return; }
+      const call = (t) => `${pr.fn}(${t.args.map(show).join(", ")})`;
+      if (mode === "run") {
+        const t = r.res[0];
+        $("out").innerHTML = (r.out ? esc(r.out) : "") + (t.err ? `<span class="fail">Lỗi: ${esc(t.err)}</span>` : `${esc(call(t))} → ${esc(show(t.got))}`);
+        return;
+      }
+      const ok = r.res.filter((t) => !t.err && same(t.got, t.expect)).length;
+      $("out").innerHTML = r.res.map((t) => (!t.err && same(t.got, t.expect))
+        ? `<span class="pass">✓ ${esc(call(t))} → ${esc(show(t.got))}</span>`
+        : `<span class="fail">✗ ${esc(call(t))} → ${t.err ? "lỗi: " + esc(t.err) : esc(show(t.got))}   (cần ${esc(show(t.expect))})</span>`).join("\n") +
+        `\n\n<b class="${ok === r.res.length ? "pass" : "fail"}">Đạt ${ok}/${r.res.length} bộ dữ liệu</b>`;
+      if (ok === r.res.length) {
+        store.set(`practice.${cfg.id}.${state.algo.id}`, "done");
+        (global.Khung ? Khung.toast : toast)("Bài thực hành đạt ✓");
+      }
+    }
+    $("btnRun").onclick = () => grade("run");
+    $("btnSubmit").onclick = () => grade("test");
+
     new ResizeObserver(() => player.redraw()).observe(cv);
+    global.addEventListener("khung:theme", () => player.redraw());   // đổi sáng/tối: vẽ lại bằng màu mới
 
     load(algos[0], defaultFor(algos[0]));
     return { player, state };

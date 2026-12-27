@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1. Mảng – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 1. Mảng: phần sinh bước của các thuật toán duyệt mảng một chiều.
+ * Giao diện, điều khiển, lý thuyết, thực hành do engine/lesson.js lo.
+ * line  = dòng mã giả đang chạy, linePy = dòng Python đang chạy (đếm từ 0, theo data/modules/mang.json).
+ * Quy ước màu: compare = ô đang đọc / so sánh, swap = ô đang giữ giá trị Max/Min hoặc đã được đếm, done = ô đã duyệt.
+ * Các thuật toán mảng hai chiều (tong-hai-chieu, duyet-ma-tran, trung-binh-hang) cần bộ vẽ dạng lưới, chưa có ở đây. */
+
+const K_DEM = 5;   // giá trị k mặc định cho bài tập đếm số phần tử lớn hơn k
+
+function makeRecorder(a) {
+  const steps = [];
+  const st = { done: [], cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({
+    array: a.slice(), compare: [], swap: [], done: [...st.done], ptr: {}, vars: {},
+    line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null
+  }, o));
+  return { steps, st, push };
+}
+
+const fmtNum = (x) => (Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100).replace(".", ","));
+
+/* Tìm giá trị lớn nhất / nhỏ nhất dùng chung một hàm sinh bước. */
+function extremum(input, big) {
+  const a = input.slice(), n = a.length, V = big ? "Max" : "Min";
+  const { steps, st, push } = makeRecorder(a);
+  let best = a[0], at = 0;
+  push({ line: 0, linePy: 0, vars: { [V]: best }, swap: [0],
+    explain: `Gán ${V} = A[0] = ${best}. Duyệt mảng để tìm giá trị ${big ? "lớn" : "nhỏ"} nhất.` });
+  for (let i = 0; i < n; i++) {
+    st.cmp++;
+    const better = big ? best < a[i] : best > a[i];
+    push({ line: 2, linePy: 2, vars: { i, [V]: best }, ptr: { i }, compare: [i], swap: at === i ? [] : [at],
+      explain: `So sánh ${V} = ${best} với A[${i}] = ${a[i]}: ` +
+        (better ? `${best} ${big ? "<" : ">"} ${a[i]} nên cập nhật ${V}.` : `không ${big ? "nhỏ" : "lớn"} hơn, giữ ${V} = ${best}.`) });
+    if (better) {
+      best = a[i]; at = i;
+      push({ line: 3, linePy: 3, vars: { i, [V]: best }, ptr: { i }, swap: [i], explain: `${V} = A[${i}] = ${best}.` });
+    }
+    st.done.push(i);
+  }
+  push({ line: -1, linePy: -1, vars: { [V]: best }, swap: [at], done: [...st.done].filter((x) => x !== at),
+    explain: `Xong! Giá trị ${big ? "lớn" : "nhỏ"} nhất là ${V} = ${best}, ở vị trí ${at}, sau ${st.cmp} phép so sánh.` });
+  return steps;
+}
+
+const ALGORITHMS = {
+  /* Mã giả = Python: 0 total ← 0 | 1 for i | 2 total ← total + A[i] | 3 in ra total / n */
+  tong: {
+    gen(input) {
+      const a = input.slice(), n = a.length;
+      const { steps, st, push } = makeRecorder(a);
+      let total = 0;
+      push({ line: 0, linePy: 0, vars: { total }, explain: `Gán total = 0. Duyệt từng phần tử và cộng dồn vào total.` });
+      for (let i = 0; i < n; i++) {
+        const old = total;
+        total += a[i]; st.cmp++;
+        push({ line: 2, linePy: 2, vars: { i, total }, ptr: { i }, compare: [i], explain: `total = ${old} + A[${i}] = ${old} + ${a[i]} = ${total}.` });
+        st.done.push(i);
+      }
+      push({ line: 3, linePy: 3, vars: { total, n, "total / n": fmtNum(total / n) },
+        explain: `Xong! Tổng total = ${total}. In ra total / n = ${total} / ${n} = ${fmtNum(total / n)}.` });
+      return steps;
+    }
+  },
+  /* Mã giả = Python: 0 Max ← A[0] | 1 for i | 2 nếu Max < A[i] | 3 Max ← A[i] */
+  "lon-nhat": { gen: (input) => extremum(input, true) },
+  /* Mã giả = Python: 0 Min ← A[0] | 1 for i | 2 nếu Min > A[i] | 3 Min ← A[i] */
+  "nho-nhat": { gen: (input) => extremum(input, false) },
+  /* Mã giả: 0 d ← 0 | 1 for i | 2 nếu A[i] > k: d ← d + 1 | 3 kết thúc (chưa có Python trong data) */
+  dem: {
+    gen(input) {
+      const a = input.slice(), n = a.length, k = K_DEM;
+      const { steps, st, push } = makeRecorder(a);
+      const counted = [];
+      let d = 0;
+      push({ line: 0, vars: { k, d }, explain: `Đếm số phần tử lớn hơn k = ${k}. Gán d = 0.` });
+      for (let i = 0; i < n; i++) {
+        st.cmp++;
+        const more = a[i] > k;
+        push({ line: 2, vars: { k, i, d }, ptr: { i }, compare: [i], swap: counted.slice(),
+          explain: `So sánh A[${i}] = ${a[i]} với k = ${k}: ` + (more ? `${a[i]} > ${k} nên tăng d.` : `không lớn hơn, giữ d = ${d}.`) });
+        if (more) {
+          d++; counted.push(i);
+          push({ line: 2, vars: { k, i, d }, ptr: { i }, swap: counted.slice(), explain: `d = ${d}.` });
+        }
+        st.done.push(i);
+      }
+      push({ line: 3, vars: { k, d }, swap: counted.slice(), explain: `Xong! Có d = ${d} phần tử lớn hơn k = ${k}.` });
+      return steps;
+    }
+  }
+};
+
+/* Nội dung dự phòng: dùng khi chưa đọc được data/modules/mang.json (ví dụ mở trang bằng file://). */
+const FALLBACK = {
+  module: {
+    id: "mang", title: "Mảng", order: 1, level: "bat-buoc", sgk: "Tin học 11, Bài 17–18",
+    intro: "Mảng một chiều là dãy các phần tử, mỗi phần tử được truy cập bằng chỉ số bắt đầu từ 0, ví dụ A[0]. Bấm Tới để xem chương trình duyệt qua từng phần tử.",
+    defaultInput: [7, 2, 9, 4, 6, 1],
+    inputRule: {"minLength": 2, "maxLength": 10, "minValue": 0, "maxValue": 99},
+    algorithms: [
+      {"id": "tong", "name": "Tính tổng", "pseudocode": ["total ← 0", "for i ← 0 đến n−1:", "  total ← total + A[i]", "in ra total / n"], "python": ["total = 0", "for i in range(len(A)):", "    total = total + A[i]", "print(total / len(A))"], "complexity": "Duyệt qua mỗi phần tử đúng một lần: n phép cộng, độ phức tạp O(n).", "counterLabels": {"cmp": "Số phần tử đã duyệt"}},
+      {"id": "lon-nhat", "name": "Tìm giá trị lớn nhất", "pseudocode": ["Max ← A[0]", "for i ← 0 đến n−1:", "  nếu Max < A[i]:", "    Max ← A[i]"], "python": ["Max = A[0]", "for i in range(len(A)):", "    if Max < A[i]:", "        Max = A[i]"], "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).", "counterLabels": {"cmp": "Số phép so sánh"}},
+      {"id": "nho-nhat", "name": "Tìm giá trị nhỏ nhất", "pseudocode": ["Min ← A[0]", "for i ← 0 đến n−1:", "  nếu Min > A[i]:", "    Min ← A[i]"], "python": ["Min = A[0]", "for i in range(len(A)):", "    if Min > A[i]:", "        Min = A[i]"], "complexity": "Cần đúng n−1 phép so sánh, độ phức tạp O(n).", "counterLabels": {"cmp": "Số phép so sánh"}},
+      {"id": "dem", "name": "Bài tập: đếm số phần tử lớn hơn k", "pseudocode": ["d ← 0", "for i ← 0 đến n−1:", "  nếu A[i] > k: d ← d + 1", "kết thúc: d là số phần tử lớn hơn k"], "complexity": "Cần đúng n phép so sánh, độ phức tạp O(n).", "counterLabels": {"cmp": "Số phép so sánh"}}
+    ]
+  },
+  quiz: { questions: [] },
+  glossary: []
+};
+
+Lesson.mount({ id: "mang", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK });
+</script>
+</body>
+</html>

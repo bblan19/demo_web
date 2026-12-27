@@ -1,347 +1,211 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mô phỏng thuật toán Mảng – Trang chủ</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --bg-grid: rgba(37, 99, 235, 0.05);
-      --topbar-bg: #ffffff;
-      --panel: #ffffff;
-      --line: #dbeafe;
-      --ink: #0f172a;
-      --quiet: #475569;
-      --accent: #2563eb;
-      --accent-dark: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --req-bg: #dbeafe;
-      --req-bd: #93c5fd;
-      --req-ink: #1e40af;
-      --opt-bg: #f1f5f9;
-      --opt-bd: #cbd5e1;
-      --opt-ink: #475569;
-      --radius: 12px;
-      --font: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng thuật toán Mảng – Trang chủ</title>
+<link rel="stylesheet" href="css/giao-dien.css">
+<style>
+/* Trang chủ: dải đầu trang có hình nền, mục Cách học, lộ trình có hình minh hoạ. Màu lấy từ biến trong css/giao-dien.css. */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
 
-    * { box-sizing: border-box; }
+/* Dải đầu trang */
+.band { position: relative; overflow: hidden; background: var(--deep); color: #fff; }
+.band .bgart { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fl { animation: flo 7s ease-in-out infinite; } .fl2 { animation: flo 9s ease-in-out infinite reverse; } .fl3 { animation: flo 11s ease-in-out infinite; }
+@keyframes flo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 36px; align-items: center; padding: 52px 20px 64px; }
+.hero h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.08; margin: 0 0 14px; font-weight: 800; letter-spacing: -.5px; }
+.hero h1 em { font-style: normal; color: var(--lime); }
+.hero p { color: #CFE0DC; margin: 0 0 24px; max-width: 48ch; font-size: 17px; }
+.up { animation: up .7s ease both; } .d1 { animation-delay: .12s; } .d2 { animation-delay: .24s; } .d3 { animation-delay: .36s; }
+@keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.stage-box { background: var(--panel); border-radius: 22px; padding: 14px 14px 8px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+.ctas .ghost { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+.cont { display: flex; gap: 14px; align-items: center; margin-top: 24px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 12px 14px; max-width: 460px; }
+.cont .btn { background: #fff; color: #1E2B2A; border: 0; font-size: 14px; }
+.pbar { height: 8px; background: rgba(255,255,255,.18); border-radius: 6px; overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0; background: var(--lime); border-radius: 6px; transition: width .6s; }
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } }
 
-    body {
-      margin: 0;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-      background-size: 40px 40px;
-      color: var(--ink);
-      font: 15px/1.5 var(--font);
-    }
+/* Các mục bên dưới */
+.sec { padding: 64px 0 8px; }
+.sec h2 { font-size: clamp(26px, 3vw, 34px); margin: 0 0 8px; font-weight: 800; }
+.sec .lead { color: var(--quiet); margin: 0 0 26px; max-width: 60ch; }
+.rv { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.rv.in { opacity: 1; transform: none; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stp { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; transition: transform .2s, border-color .2s; }
+.stp:hover { transform: translateY(-4px); border-color: var(--teal); }
+.stp .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); margin-bottom: 14px; }
+.stp .ic svg { width: 26px; height: 26px; }
+.stp b { display: block; font-size: 17px; margin-bottom: 4px; } .stp span { color: var(--quiet); font-size: 15px; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 
-    a { color: inherit; text-decoration: none; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 32px;
-      background: var(--topbar-bg);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 17px;
-      color: var(--accent-dark);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--quiet);
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    .btn-login {
-      background: var(--accent);
-      color: #ffffff;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      padding: 7px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-login:hover {
-      background: var(--accent-dark);
-      border-color: var(--accent-dark);
-    }
-
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 0 24px 48px;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 48px 20px 40px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .hero-pill {
-      display: inline-block;
-      padding: 5px 16px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--accent-dark);
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-
-    .hero h1 {
-      margin: 0 0 14px;
-      font-size: clamp(28px, 4.2vw, 40px);
-      font-weight: 800;
-      line-height: 1.2;
-      color: var(--accent);
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--quiet);
-      font-size: 15px;
-    }
-
-    .hero p strong {
-      display: inline-block;
-      padding: 1px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--accent-dark);
-      font-weight: 600;
-    }
-
-    .group-block {
-      margin-bottom: 32px;
-    }
-
-    .group-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .group-title {
-      margin: 0;
-      font-size: 18px;
-      color: var(--ink);
-    }
-
-    .group-count {
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid #bfdbfe;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 14px;
-    }
-
-    .lesson-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .lesson-card.ready {
-      background: linear-gradient(160deg, #ffffff 0%, #eff6ff 100%);
-      border: 1.5px solid var(--accent);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
-    }
-
-    .lesson-card.ready:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2);
-    }
-
-    .lesson-card.locked {
-      opacity: 0.85;
-    }
-
-    .meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-    }
-
-    .badge {
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid;
-      font-weight: 600;
-    }
-
-    .badge-req {
-      background: var(--req-bg);
-      border-color: var(--req-bd);
-      color: var(--req-ink);
-    }
-
-    .badge-opt {
-      background: var(--opt-bg);
-      border-color: var(--opt-bd);
-      color: var(--opt-ink);
-    }
-
-    .status {
-      color: var(--quiet);
-    }
-
-    .lesson-card.ready .status {
-      color: var(--accent-dark);
-      font-weight: 500;
-    }
-
-    .lesson-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-      color: var(--ink);
-    }
-
-    .cta {
-      font-size: 13px;
-      font-weight: 600;
-      color: #64748b;
-    }
-
-    .lesson-card.ready .cta {
-      color: var(--accent);
-    }
-
-    @media (max-width: 600px) {
-      .nav-links { display: none; }
-      .topbar { padding: 12px 16px; }
-    }
-  </style>
+.grp { display: flex; align-items: center; gap: 10px; margin: 28px 0 14px; font-weight: 700; font-size: 18px; }
+.grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.path { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.node { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-decoration: none; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.node .art { color: var(--ink); height: 112px; background: var(--soft); display: grid; place-items: center; position: relative; }
+.node .art svg { width: 150px; height: 92px; transition: transform .35s; }
+.node:hover .art svg { transform: scale(1.06); }
+.node .bd { padding: 14px 16px 16px; }
+.node b { display: block; font-size: 17px; } .node small { display: block; color: var(--quiet); font-size: 14px; margin-top: 2px; }
+.node .no { position: absolute; left: 12px; top: 10px; font: 600 13px var(--mono); color: var(--quiet); }
+.st { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: var(--soft); color: var(--quiet); }
+.node.open { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); }
+.node.open:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(33,166,145,.18); }
+.node.open .art { background: color-mix(in srgb, var(--teal) 12%, var(--panel)); }
+.node.open .st { background: var(--lime); color: #1B2E2C; }
+.node.lock { cursor: default; } .node.lock .art svg { opacity: .55; filter: grayscale(.6); }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./">Mô phỏng thuật toán Mảng</a>
-    <nav class="nav-links">
-      <a href="#bat-buoc">Bắt buộc</a>
-      <a href="#nen-co">Nên có</a>
-    </nav>
-    <button class="btn-login" id="btnLogin" type="button">Đăng nhập</button>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="hero-pill">Nền tảng học Cấu trúc dữ liệu & Thuật toán trực quan</div>
-      <h1>Lộ trình 9 bài<br>Mô phỏng thuật toán</h1>
-      <p>Bấm vào bài <strong>đã có</strong> để mở khu vực học.</p>
-    </section>
+<main>
+<section class="band">
+  <svg class="bgart" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><pattern id="gd" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern></defs>
+    <rect width="1200" height="520" fill="url(#gd)"/>
+    <circle cx="1080" cy="80" r="190" fill="#21A691" opacity=".22"/><circle cx="120" cy="500" r="160" fill="#87DF2C" opacity=".10"/>
+    <g class="fl" opacity=".5"><rect x="610" y="410" width="46" height="46" rx="9" fill="none" stroke="#87DF2C" stroke-width="2"/><text x="633" y="440" text-anchor="middle" font-family="monospace" font-size="18" fill="#87DF2C">7</text></g>
+    <g class="fl2" opacity=".45"><rect x="560" y="40" width="40" height="40" rx="8" fill="none" stroke="#fff" stroke-width="2"/><text x="580" y="66" text-anchor="middle" font-family="monospace" font-size="16" fill="#fff">3</text></g>
+    <g class="fl3" opacity=".35"><rect x="470" y="430" width="52" height="52" rx="10" fill="#21A691"/><text x="496" y="463" text-anchor="middle" font-family="monospace" font-size="20" fill="#fff">1</text></g>
+    <g class="fl3" opacity=".22"><text x="1000" y="470" font-family="monospace" font-size="40" fill="#fff">{ }</text></g>
+  </svg>
+  <div class="wrap hero">
+    <div>
+      <h1 class="up">Học thuật toán Mảng bằng <em>mô phỏng</em></h1>
+      <p class="up d1">Xem từng bước so sánh, đổi chỗ và tìm kiếm trên mảng, song song với mã giả và Python theo SGK Tin học 11.</p>
+      <div class="ctas up d2"><a class="btn lime" href="modules/mang/">▶ Bắt đầu học</a><a class="btn ghost" href="#cach-hoc">Cách học</a></div>
+      <div class="cont up d3"><div style="flex:1"><div style="font-size:13px;color:#BFD3CF">Tiến độ của bạn</div><div class="pbar" style="margin:6px 0 4px"><i id="hp"></i></div><div style="font-size:13px" id="ht">Chưa học bài nào</div></div><a href="modules/mang/" class="btn" id="cont">Học tiếp ›</a></div>
+    </div>
+    <div class="stage-box up d2"><canvas id="heroCv" class="robot" role="img" aria-label="Hai cần cẩu robot đang sắp xếp các thùng số"></canvas></div>
+  </div>
+</section>
 
-    <div id="roadmapSections"></div>
-  </main>
+<section class="sec wrap" id="cach-hoc">
+  <h2 class="rv">Cách học trên web</h2>
+  <p class="lead rv">Bốn bước cho mỗi bài. Không cần tài khoản, tiến độ được lưu ngay trên máy của bạn.</p>
+  <div class="steps" id="steps"></div>
+</section>
 
-  <script>
-    const LESSONS = [
-      { id: 1, title: "1. Mảng", group: "Bắt buộc", href: null },
-      { id: 2, title: "2. Sắp xếp", group: "Bắt buộc", href: "./modules/sap-xep/index.html" },
-      { id: 3, title: "3. Tìm kiếm", group: "Bắt buộc", href: "./modules/tim-kiem/index.html" },
-      { id: 4, title: "4. Đệ quy", group: "Bắt buộc", href: null },
-      { id: 5, title: "5. Chia để trị", group: "Bắt buộc", href: null },
-      { id: 6, title: "6. Cây nhị phân", group: "Bắt buộc", href: null },
-      { id: 7, title: "7. Đồ thị & Mê cung", group: "Bắt buộc", href: null },
-      { id: 8, title: "8. Ngăn xếp", group: "Nên có", href: null },
-      { id: 9, title: "9. Hàng đợi", group: "Nên có", href: null }
-    ];
+<section class="sec wrap" id="lo-trinh" style="padding-bottom:24px">
+  <h2 class="rv">Lộ trình 9 bài</h2>
+  <div class="grp rv">Bắt buộc</div>
+  <div class="path" id="pathA"></div>
+  <div class="grp rv">Nên có</div>
+  <div class="path" id="pathB"></div>
+</section>
+</main>
 
-    const GROUPS = [
-      { id: "bat-buoc", name: "Bắt buộc", badgeClass: "badge-req" },
-      { id: "nen-co", name: "Nên có", badgeClass: "badge-opt" }
-    ];
+<script src="engine/khung.js"></script>
+<script src="engine/robot.js"></script>
+<script src="engine/lesson.js"></script>
+<script>
+"use strict";
+Khung.mount({ root: "./", active: "trang-chu" });
 
-    const sectionsRoot = document.getElementById("roadmapSections");
-    const sortedLessons = [...LESSONS].sort((a, b) => a.id - b.id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } } };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    GROUPS.forEach((groupInfo) => {
-      const items = sortedLessons.filter((item) => item.group === groupInfo.name);
-      const section = document.createElement("section");
-      section.className = "group-block";
-      section.id = groupInfo.id;
+/* ----- Cách học ----- */
+const STEPS = [
+  ["Chọn bài", "Đi theo lộ trình, bắt đầu từ bài đã mở.", '<path d="M4 19l5-14 6 9 5-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="8" r="1.5"/>'],
+  ["Xem robot chạy", "Bấm Phát hoặc Tới để xem từng bước so sánh, đổi chỗ.", '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/>'],
+  ["Đối chiếu code", "Dòng mã giả và Python đang chạy sáng lên cùng lúc.", '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'],
+  ["Luyện tập", "Trả lời câu hỏi nhanh, rồi tự viết code và nộp để chấm.", '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>']
+];
+document.getElementById("steps").innerHTML = STEPS.map((s, i) =>
+  `<div class="stp rv" style="transition-delay:${i * .08}s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s[2]}</svg></div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
 
-      const header = document.createElement("div");
-      header.className = "group-header";
-      header.innerHTML = `
-        <h2 class="group-title">${groupInfo.name}</h2>
-        <span class="group-count">${items.length} bài</span>
-      `;
-      section.appendChild(header);
+/* ----- Hình minh hoạ cho từng bài (vẽ bằng SVG, màu theo bảng màu nhóm) ----- */
+const T = "#21A691", L = "#87DF2C", G = "#B4B4B2";
+const box = (x, y, w, v, f) => `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="${f || "none"}" stroke="currentColor" stroke-width="2"/>` +
+  (v != null ? `<text x="${x + w / 2}" y="${y + w / 2 + 5}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="currentColor">${v}</text>` : "");
+const ART = {
+  "mang": () => [7, 2, 9, 4, 6].map((v, i) => box(8 + i * 28, 34, 24, v, i === 2 ? L : null)).join("") +
+    `<path d="M76 12v14" stroke="${T}" stroke-width="2.5" stroke-linecap="round"/><path d="M71 21l5 6 5-6" fill="none" stroke="${T}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    [0, 1, 2, 3, 4].map((i) => `<text x="${20 + i * 28}" y="74" text-anchor="middle" font-family="monospace" font-size="10" fill="${G}">${i}</text>`).join(""),
+  "sap-xep": () => `<line x1="8" y1="8" x2="142" y2="8" stroke="${G}" stroke-width="3" stroke-linecap="round"/><line x1="100" y1="10" x2="100" y2="22" stroke="currentColor" stroke-width="1.5"/><path d="M90 30l2-6h16l2 6" fill="none" stroke="currentColor" stroke-width="2"/>` +
+    [2, 3, 5, 7, 9].map((v, i) => `<rect x="${14 + i * 26}" y="${84 - v * 5.4}" width="20" height="${v * 5.4}" rx="4" fill="${i === 3 ? L : T}" opacity="${i === 3 ? 1 : .85}"/>`).join(""),
+  "tim-kiem": () => [1, 4, 7, 8, 3].map((v, i) => box(6 + i * 27, 30, 23, v, i === 3 ? L : null)).join("") +
+    `<circle cx="118" cy="30" r="14" fill="none" stroke="${T}" stroke-width="3"/><path d="M128 40l12 12" stroke="${T}" stroke-width="4" stroke-linecap="round"/>`,
+  "de-quy": () => [0, 1, 2, 3].map((i) => `<rect x="${30 + i * 12}" y="${10 + i * 10}" width="${90 - i * 24}" height="${72 - i * 20}" rx="8" fill="${i === 3 ? L : "none"}" stroke="${i % 2 ? T : "currentColor"}" stroke-width="2"/>`).join(""),
+  "chia-de-tri": () => `<rect x="35" y="6" width="80" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M55 22l-20 14M95 22l20 14" stroke="${G}" stroke-width="2"/><rect x="10" y="38" width="50" height="14" rx="4" fill="none" stroke="${T}" stroke-width="2"/><rect x="90" y="38" width="50" height="14" rx="4" fill="none" stroke="${T}" stroke-width="2"/><path d="M25 52l-8 12M45 52l8 12M105 52l-8 12M125 52l8 12" stroke="${G}" stroke-width="2"/>` +
+    [6, 40, 78, 112].map((x) => `<rect x="${x}" y="66" width="30" height="13" rx="4" fill="${L}"/>`).join(""),
+  "cay-nhi-phan": () => `<path d="M75 18L45 46M75 18l30 28M45 46L28 74M45 46l17 28M105 46l17 28" stroke="${G}" stroke-width="2"/>` +
+    [[75, 18, 1], [45, 46, 0], [105, 46, 0], [28, 74, 0], [62, 74, 2], [122, 74, 0]].map(([x, y, h]) => `<circle cx="${x}" cy="${y}" r="10" style="fill:${h === 1 ? T : h === 2 ? L : "var(--panel)"}" stroke="${h ? "none" : "currentColor"}" stroke-width="2"/>`).join(""),
+  "do-thi": () => { let g = ""; [[0, 0, 1, 0, 0], [1, 0, 1, 0, 1], [0, 0, 0, 0, 1], [0, 1, 1, 0, 0]].forEach((r, y) => r.forEach((c, x) => { g += `<rect x="${30 + x * 18}" y="${10 + y * 18}" width="17" height="17" rx="3" fill="${c ? "currentColor" : "none"}" opacity="${c ? .75 : 1}"/>`; }));
+    return g + `<path d="M39 19h18v18h18v-18h18v36h18" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="9" width="92" height="74" rx="4" fill="none" stroke="${G}" stroke-width="2"/>`; },
+  "ngan-xep": () => [0, 1, 2, 3].map((i) => `<rect x="45" y="${66 - i * 15}" width="60" height="12" rx="4" fill="${i === 3 ? L : T}" opacity="${i === 3 ? 1 : .5 + i * .15}"/>`).join("") +
+    `<path d="M122 8v30M116 32l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  "hang-doi": () => [0, 1, 2, 3].map((i) => box(26 + i * 26, 34, 22, null, i === 0 ? L : i === 3 ? T : null)).join("") +
+    `<path d="M4 45h16M14 40l6 5-6 5M130 45h16M140 40l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+};
+const DESC = {
+  "mang": "Duyệt, tính tổng, tìm lớn nhất", "sap-xep": "Nổi bọt, chọn, chèn", "tim-kiem": "Tuần tự, nhị phân",
+  "de-quy": "Hàm gọi lại chính nó", "chia-de-tri": "Sắp xếp trộn, sắp xếp nhanh", "cay-nhi-phan": "Cây tìm kiếm nhị phân",
+  "do-thi": "BFS, DFS trên mê cung", "ngan-xep": "LIFO: push, pop", "hang-doi": "FIFO: enqueue, dequeue"
+};
+const OPTIONAL = ["ngan-xep", "hang-doi"];
 
-      const grid = document.createElement("div");
-      grid.className = "grid";
+/* ----- Lộ trình: danh sách bài lấy từ engine/lesson.js (Lesson.LESSONS), một nơi duy nhất ----- */
+const LESSONS = Lesson.LESSONS;
+const learned = (id) => store.get("progress." + id) === "done";
+function card(l, i) {
+  const href = `modules/${l.id}/`, tag = l.ready ? `a href="${href}"` : "div";
+  const st = l.ready ? (learned(l.id) ? "Đã học ✓" : "Vào học") : "Sắp có";
+  return `<${tag} class="node rv ${l.ready ? "open" : "lock"}" style="transition-delay:${(i % 4) * .07}s">` +
+    `<div class="art"><span class="no">${String(i + 1).padStart(2, "0")}</span><svg viewBox="0 0 150 92" aria-hidden="true">${(ART[l.id] || (() => ""))()}</svg></div>` +
+    `<div class="bd"><b>${esc(l.title)}</b><small>${esc(DESC[l.id] || "")}</small><span class="st">${st}</span></div></${l.ready ? "a" : "div"}>`;
+}
+document.getElementById("pathA").innerHTML = LESSONS.filter((l) => !OPTIONAL.includes(l.id)).map(card).join("");
+document.getElementById("pathB").innerHTML = LESSONS.filter((l) => OPTIONAL.includes(l.id)).map((l) => card(l, LESSONS.indexOf(l))).join("");
 
-      items.forEach((item) => {
-        const isReady = Boolean(item.href);
-        const card = document.createElement(isReady ? "a" : "div");
-        card.className = `lesson-card ${isReady ? "ready" : "locked"}`;
-        if (isReady) {
-          card.href = item.href;
-        }
+/* Tiến độ: số bài đã mở mà học sinh đã chạy hết một lần; nút Học tiếp dẫn tới bài đã mở đầu tiên chưa học */
+const open = LESSONS.filter((l) => l.ready), done = open.filter((l) => learned(l.id));
+document.getElementById("hp").style.width = (open.length ? done.length / open.length * 100 : 0) + "%";
+document.getElementById("ht").textContent = done.length ? `Đã học ${done.length}/${open.length} bài đang mở` : "Chưa học bài nào";
+const next = open.find((l) => !learned(l.id)) || open[0];
+if (next) document.getElementById("cont").href = `modules/${next.id}/`;
 
-        card.innerHTML = `
-          <div class="meta">
-            <span class="badge ${groupInfo.badgeClass}">${item.group}</span>
-            <span class="status">${isReady ? "Đã có • Bấm để học" : "Sắp có"}</span>
-          </div>
-          <h3 class="lesson-title">${item.title}</h3>
-          <div class="cta">${isReady ? "Vào học →" : "Đang cập nhật"}</div>
-        `;
-        grid.appendChild(card);
-      });
+/* Hiện dần khi cuộn tới */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .1 });
+document.querySelectorAll(".rv").forEach((el) => io.observe(el));
 
-      section.appendChild(grid);
-      sectionsRoot.appendChild(section);
-    });
-
-    document.getElementById("btnLogin").addEventListener("click", () => {
-      alert("Chức năng Đăng nhập đang được kết nối.");
-    });
-  </script>
+/* ----- Robot ở dải đầu trang: chạy lặp sắp xếp nổi bọt trên dãy SGK ----- */
+function bubbleSteps(input) {
+  const a = input.map((v, id) => ({ v, id })), n = a.length, s = [], done = [];
+  const snap = (o) => s.push(Object.assign({ array: a.map((x) => x.v), ids: a.map((x) => x.id), compare: [], swap: [], done: done.slice(), ptr: {}, vars: {}, anim: null }, o));
+  snap({});
+  for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < n - 1 - i; j++) {
+      snap({ compare: [j, j + 1], ptr: { j } });
+      if (a[j].v > a[j + 1].v) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; snap({ swap: [j, j + 1], ptr: { j }, anim: "swap" }); }
+    }
+    done.push(n - 1 - i);
+  }
+  done.push(0); snap({});
+  return s;
+}
+const cv = document.getElementById("heroCv"), HS = bubbleSteps([5, 3, 9, 7, 2]);
+let hk = 0, anim = null;
+function tick() {
+  if (document.hidden) return;
+  const prev = HS[hk - 1] || null, step = HS[hk];
+  if (anim) anim.cancel();
+  anim = RenderRobot.animate(cv, step, prev, { duration: step.anim ? 1300 : 650 });
+  hk = hk + 1 >= HS.length ? 0 : hk + 1;
+}
+RenderRobot.draw(cv, HS[0]);
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce) setInterval(tick, 1500);
+new ResizeObserver(() => RenderRobot.draw(cv, HS[Math.max(0, hk - 1)])).observe(cv);
+window.addEventListener("khung:theme", () => RenderRobot.draw(cv, HS[Math.max(0, hk - 1)]));
+</script>
 </body>
 </html>
