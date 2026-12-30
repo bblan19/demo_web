@@ -595,6 +595,7 @@ onmessage = async (e) => {
 
     new ResizeObserver(() => player.redraw()).observe(cv);
     global.addEventListener("khung:theme", () => player.redraw());   // đổi sáng/tối: vẽ lại bằng màu mới
+    if (document.fonts) document.fonts.addEventListener("loadingdone", () => player.redraw());   // phông chữ tải xong: vẽ lại bằng phông đúng
 
     load(algos[0], defaultFor(algos[0]));
     return { player, state };
