@@ -1,0 +1,97 @@
+{
+  "module": "do-thi",
+  "questions": [
+    {
+      "id": "do-thi-01",
+      "algorithm": null,
+      "level": "nhan-biet",
+      "question": "Khi coi mê cung là một đồ thị thì mỗi đỉnh là gì?",
+      "options": ["Một ô đi được", "Một bức tường", "Một đường đi từ X tới Đ", "Một hàng của mảng"],
+      "answer": 0,
+      "explain": "Mỗi ô đi được là một đỉnh, hai ô kề cạnh nhau có một cạnh nối."
+    },
+    {
+      "id": "do-thi-02",
+      "algorithm": null,
+      "level": "thong-hieu",
+      "question": "Trong mảng hai chiều M, ô (2, 3) kề cạnh với ô nào sau đây?",
+      "options": ["(3, 4)", "(2, 4)", "(1, 2)", "(4, 3)"],
+      "answer": 1,
+      "explain": "Hai ô kề cạnh khi cùng hàng và lệch 1 cột, hoặc cùng cột và lệch 1 hàng."
+    },
+    {
+      "id": "do-thi-03",
+      "algorithm": "bfs",
+      "level": "nhan-biet",
+      "question": "Tìm theo chiều rộng (BFS) dùng cấu trúc dữ liệu nào để giữ các ô đang chờ?",
+      "options": ["Hàng đợi", "Ngăn xếp", "Cây tìm kiếm nhị phân", "Mảng đã sắp xếp"],
+      "answer": 0,
+      "explain": "Ô vào trước được xét trước, đúng với hàng đợi."
+    },
+    {
+      "id": "do-thi-04",
+      "algorithm": "bfs",
+      "level": "thong-hieu",
+      "question": "Vì sao BFS cho đường đi ít bước nhất trong mê cung?",
+      "options": [
+        "Vì các ô được thăm theo thứ tự gần X trước, xa X sau",
+        "Vì BFS thăm ít ô hơn mọi cách khác",
+        "Vì BFS luôn đi về phía đích",
+        "Vì BFS thử hết mọi đường rồi so sánh độ dài"
+      ],
+      "answer": 0,
+      "explain": "Hết các ô cách X k bước mới tới các ô cách k + 1 bước, nên lần đầu tới Đ là ngắn nhất."
+    },
+    {
+      "id": "do-thi-05",
+      "algorithm": "bfs",
+      "level": "van-dung",
+      "question": "Một ô u cách X 3 bước. Khi xét u, BFS thêm các ô kề chưa thăm vào hàng đợi. Các ô này cách X bao nhiêu bước?",
+      "options": ["3", "2", "4", "6"],
+      "answer": 2,
+      "explain": "Đi từ X tới u mất 3 bước, thêm 1 bước nữa sang ô kề là 4."
+    },
+    {
+      "id": "do-thi-06",
+      "algorithm": "dfs",
+      "level": "nhan-biet",
+      "question": "Tìm theo chiều sâu (DFS) làm gì khi ô đang đứng không còn ô kề nào chưa thăm?",
+      "options": [
+        "Quay lui về ô ngay trước đó",
+        "Dừng và báo không có đường đi",
+        "Nhảy tới một ô bất kỳ",
+        "Bắt đầu lại từ X"
+      ],
+      "answer": 0,
+      "explain": "Ô ngõ cụt được lấy ra khỏi ngăn xếp, ô ngay dưới nó trở thành đỉnh."
+    },
+    {
+      "id": "do-thi-07",
+      "algorithm": "dfs",
+      "level": "thong-hieu",
+      "question": "Khi DFS tới được đích, các ô còn trong ngăn xếp cho biết điều gì?",
+      "options": [
+        "Một đường đi từ X tới Đ, chưa chắc ngắn nhất",
+        "Đường đi ngắn nhất từ X tới Đ",
+        "Tất cả các ô đã thăm",
+        "Các ô ngõ cụt"
+      ],
+      "answer": 0,
+      "explain": "Các ô ngõ cụt đã bị lấy ra khi quay lui, phần còn lại là đường đi. Đường này phụ thuộc thứ tự thử hướng."
+    },
+    {
+      "id": "do-thi-08",
+      "algorithm": "dfs",
+      "level": "van-dung",
+      "question": "DFS chạy tới khi ngăn xếp rỗng mà chưa gặp đích. Kết luận nào đúng?",
+      "options": [
+        "Có đường đi nhưng DFS bỏ sót",
+        "Không có đường đi từ X tới Đ",
+        "Cần chạy lại DFS với thứ tự hướng khác",
+        "Đường đi dài hơn số ô của mê cung"
+      ],
+      "answer": 1,
+      "explain": "Ngăn xếp chỉ rỗng khi mọi ô đi tới được từ X đều đã thăm, nên nếu Đ không nằm trong số đó thì không có đường."
+    }
+  ]
+}

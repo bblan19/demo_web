@@ -1,0 +1,189 @@
+{
+  "id": "do-thi",
+  "title": "Đồ thị & Mê cung",
+  "order": 7,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Đồ thị gồm các đỉnh và các cạnh nối giữa hai đỉnh. Mê cung là một đồ thị lưu bằng mảng hai chiều: mỗi ô đi được là một đỉnh, hai ô kề cạnh nhau có cạnh nối. Bài này tìm đường từ ô xuất phát X tới ô đích Đ bằng hai cách duyệt đồ thị.",
+  "defaultInput": [
+    [0, 0, 1, 0, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0, 1, 0, 0],
+    [0, 0, 1, 1, 0, 0, 1, 0],
+    [0, 0, 0, 0, 1, 1, 0, 1],
+    [1, 1, 1, 0, 0, 1, 0, 0],
+    [0, 0, 1, 1, 0, 0, 0, 0]
+  ],
+  "inputRule": { "rows": 6, "cols": 8 },
+  "algorithms": [
+    {
+      "id": "bfs",
+      "name": "Theo chiều rộng (BFS)",
+      "defaultInput": [
+        [0, 0, 1, 0, 0, 0, 0, 0],
+        [0, 1, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 1, 0, 0, 1, 0],
+        [0, 0, 0, 0, 1, 1, 0, 1],
+        [1, 1, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 1, 0, 0, 0, 0]
+      ],
+      "pseudocode": [
+        "cho ô xuất phát X vào hàng đợi Q",
+        "trong khi Q khác rỗng:",
+        "  lấy ô u ở đầu Q ra",
+        "  nếu u là đích Đ: dừng, đã có đường đi",
+        "  với mỗi ô v kề u, đi được và chưa thăm:",
+        "    đánh dấu v đã thăm, cho v vào cuối Q",
+        "không có đường đi"
+      ],
+      "python": [
+        "def BFS(M, X, D):",
+        "    Q = [X]",
+        "    truoc = {X: None}",
+        "    while len(Q) > 0:",
+        "        u = Q.pop(0)",
+        "        if u == D:",
+        "            return truoc",
+        "        for v in o_ke(M, u):  # lên, phải, xuống, trái",
+        "            if v not in truoc:",
+        "                truoc[v] = u",
+        "                Q.append(v)",
+        "    return None"
+      ],
+      "complexity": "Mỗi ô vào hàng đợi không quá một lần nên thời gian tỉ lệ với số ô của mê cung: O(số hàng × số cột).",
+      "counterLabels": { "cmp": "Số ô đã thăm" },
+      "theory": {
+        "what": "Tìm theo chiều rộng thăm các ô theo thứ tự gần trước, xa sau: hết các ô cách X 1 bước mới tới các ô cách 2 bước. Nhờ vậy lần đầu tới đích là đã có đường đi ngắn nhất.",
+        "idea": "Giống gợn sóng lan trên mặt nước từ chỗ ném viên sỏi: vòng gần lan tới trước, vòng xa tới sau.",
+        "tags": ["Dùng hàng đợi", "Đường đi ngắn nhất"],
+        "steps": [
+          "Cho ô xuất phát X vào hàng đợi `Q`.",
+          "Lấy ô `u` ở đầu `Q` ra; nếu `u` là đích Đ thì dừng.",
+          "Các ô kề `u` đi được và chưa thăm thì đánh dấu, cho vào cuối `Q`.",
+          "Lặp lại; `Q` rỗng mà chưa tới Đ thì không có đường đi."
+        ]
+      },
+      "practice": {
+        "fn": "so_buoc",
+        "task": "Viết hàm `so_buoc(M)` trả về số bước ít nhất để đi từ ô góc trên trái tới ô góc dưới phải của mê cung `M` (0 là đi được, 1 là tường), mỗi bước sang một ô kề cạnh. Không có đường thì trả về −1. Hai ô ở góc luôn đi được.",
+        "example": "so_buoc([[0, 0, 1], [0, 1, 0], [0, 0, 0]]) → 4",
+        "starter": [
+          "def so_buoc(M):",
+          "    m, n = len(M), len(M[0])",
+          "    buoc = {(0, 0): 0}   # số bước từ X tới từng ô đã thăm",
+          "    Q = [(0, 0)]",
+          "    while len(Q) > 0:",
+          "        r, c = Q.pop(0)",
+          "        if (r, c) == (m - 1, n - 1):",
+          "            return buoc[(r, c)]",
+          "        for a, b in [(-1, 0), (0, 1), (1, 0), (0, -1)]:",
+          "            y, x = r + a, c + b",
+          "            # Nếu (y, x) trong mê cung, đi được, chưa thăm: ghi buoc và thêm vào Q",
+          "",
+          "    return -1"
+        ],
+        "hint": "Điều kiện là `0 <= y < m and 0 <= x < n and M[y][x] == 0 and (y, x) not in buoc`. Khi đó `buoc[(y, x)] = buoc[(r, c)] + 1` và `Q.append((y, x))`.",
+        "forbid": [],
+        "tests": [
+          { "args": [[[0, 0, 1], [0, 1, 0], [0, 0, 0]]], "expect": 4 },
+          { "args": [[[0]]], "expect": 0 },
+          { "args": [[[0, 1], [1, 0]]], "expect": -1 },
+          { "args": [[[0, 0], [0, 0]]], "expect": 2 },
+          { "args": [[[0, 0, 0, 0], [1, 1, 1, 0], [0, 0, 0, 0], [0, 1, 1, 1], [0, 0, 0, 0]]], "expect": 13 },
+          { "args": [[[0, 1, 0], [0, 1, 0], [0, 1, 0]]], "expect": -1 },
+          { "args": [[[0, 0, 0, 0, 0]]], "expect": 4 },
+          { "args": [[[0, 0, 1, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 1, 0, 0], [0, 0, 1, 1, 0, 0, 1, 0], [0, 0, 0, 0, 1, 1, 0, 1], [1, 1, 1, 0, 0, 1, 0, 0], [0, 0, 1, 1, 0, 0, 0, 0]]], "expect": 12 }
+        ]
+      }
+    },
+    {
+      "id": "dfs",
+      "name": "Theo chiều sâu (DFS)",
+      "defaultInput": [
+        [0, 0, 1, 0, 0, 0, 0, 0],
+        [0, 1, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 1, 0, 0, 1, 0],
+        [0, 0, 0, 0, 1, 1, 0, 1],
+        [1, 1, 1, 0, 0, 1, 0, 0],
+        [0, 0, 1, 1, 0, 0, 0, 0]
+      ],
+      "pseudocode": [
+        "đặt ô xuất phát X vào ngăn xếp S",
+        "trong khi S khác rỗng:",
+        "  u ← ô ở đỉnh S",
+        "  nếu u là đích Đ: dừng, S chính là đường đi",
+        "  nếu có ô v kề u, đi được và chưa thăm: đặt v vào S",
+        "  ngược lại: lấy u ra khỏi S  (quay lui)",
+        "không có đường đi"
+      ],
+      "python": [
+        "def DFS(M, X, D):",
+        "    S = [X]",
+        "    da_tham = {X}",
+        "    while len(S) > 0:",
+        "        u = S[-1]",
+        "        if u == D:",
+        "            return S",
+        "        ke = [v for v in o_ke(M, u) if v not in da_tham]",
+        "        if len(ke) > 0:",
+        "            da_tham.add(ke[0])",
+        "            S.append(ke[0])",
+        "        else:",
+        "            S.pop()",
+        "    return None"
+      ],
+      "complexity": "Mỗi ô được đặt vào và lấy ra khỏi ngăn xếp không quá một lần nên thời gian là O(số hàng × số cột).",
+      "counterLabels": { "cmp": "Số ô đã thăm" },
+      "theory": {
+        "what": "Tìm theo chiều sâu đi mãi theo một hướng, tới khi hết đường mới quay lui về ô trước để thử hướng khác. Ở đây mỗi ô thử các hướng theo thứ tự lên, phải, xuống, trái. Tới được đích thì các ô trong ngăn xếp là đường đi, nhưng chưa chắc ngắn nhất.",
+        "idea": "Giống đi trong mê cung thật: cứ đi tới, gặp ngõ cụt thì lần theo dấu cũ quay lại ngã rẽ gần nhất.",
+        "tags": ["Dùng ngăn xếp", "Quay lui", "Chưa chắc ngắn nhất"],
+        "steps": [
+          "Đặt ô xuất phát X vào ngăn xếp `S`.",
+          "Xét ô `u` ở đỉnh `S`; nếu `u` là đích Đ thì dừng.",
+          "Còn ô kề chưa thăm thì đi tiếp sang ô đó, đặt nó vào đỉnh `S`.",
+          "Hết ô kề thì lấy `u` ra khỏi `S` để quay lui; `S` rỗng thì không có đường đi."
+        ]
+      },
+      "practice": {
+        "fn": "co_duong",
+        "task": "Viết hàm `co_duong(M)` trả về `True` nếu đi được từ ô góc trên trái tới ô góc dưới phải của mê cung `M` (0 là đi được, 1 là tường), ngược lại trả về `False`. Hai ô ở góc luôn đi được. Hãy dùng ngăn xếp.",
+        "example": "co_duong([[0, 0, 1], [0, 1, 0], [0, 0, 0]]) → True",
+        "starter": [
+          "def co_duong(M):",
+          "    m, n = len(M), len(M[0])",
+          "    S = [(0, 0)]",
+          "    da_tham = {(0, 0)}",
+          "    while len(S) > 0:",
+          "        r, c = S.pop()",
+          "        if (r, c) == (m - 1, n - 1):",
+          "            return True",
+          "        for a, b in [(-1, 0), (0, 1), (1, 0), (0, -1)]:",
+          "            y, x = r + a, c + b",
+          "            # Nếu (y, x) trong mê cung, đi được, chưa thăm: đánh dấu và đặt vào S",
+          "",
+          "    return False"
+        ],
+        "hint": "Điều kiện là `0 <= y < m and 0 <= x < n and M[y][x] == 0 and (y, x) not in da_tham`. Khi đó `da_tham.add((y, x))` và `S.append((y, x))`.",
+        "forbid": [],
+        "tests": [
+          { "args": [[[0, 0, 1], [0, 1, 0], [0, 0, 0]]], "expect": true },
+          { "args": [[[0]]], "expect": true },
+          { "args": [[[0, 1], [1, 0]]], "expect": false },
+          { "args": [[[0, 0], [0, 0]]], "expect": true },
+          { "args": [[[0, 0, 0, 0], [1, 1, 1, 0], [0, 0, 0, 0], [0, 1, 1, 1], [0, 0, 0, 0]]], "expect": true },
+          { "args": [[[0, 1, 0], [0, 1, 0], [0, 1, 0]]], "expect": false },
+          { "args": [[[0, 0, 0, 0, 0]]], "expect": true },
+          { "args": [[[0, 0, 1, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 1, 0, 0], [0, 0, 1, 1, 0, 0, 1, 0], [0, 0, 0, 0, 1, 1, 0, 1], [1, 1, 1, 0, 0, 1, 0, 0], [0, 0, 1, 1, 0, 0, 0, 0]]], "expect": true }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "do-thi",
+    "dinh",
+    "canh",
+    "bfs",
+    "dfs",
+    "mang-hai-chieu"
+  ]
+}

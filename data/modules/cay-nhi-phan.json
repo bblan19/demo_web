@@ -1,0 +1,344 @@
+{
+  "id": "cay-nhi-phan",
+  "title": "Cây nhị phân",
+  "order": 6,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Cây nhị phân gồm các nút, mỗi nút có tối đa hai con. Cây lưu được bằng một mảng T: gốc ở T[0], nút i có con trái ở ô 2i + 1 và con phải ở ô 2i + 2. Bài này dùng cây tìm kiếm nhị phân: số nhỏ hơn nằm bên trái, số lớn hơn nằm bên phải.",
+  "defaultInput": {
+    "array": [50, 30, 70, 20, 40, 80],
+    "key": 40
+  },
+  "inputRule": { "minLength": 1, "maxLength": 10, "minValue": 1, "maxValue": 99 },
+  "algorithms": [
+    {
+      "id": "dung",
+      "name": "Dựng cây tìm kiếm",
+      "defaultInput": {
+        "array": [50, 30, 70, 20, 40, 80],
+        "key": 40
+      },
+      "pseudocode": [
+        "với mỗi số K trong dãy A:",
+        "  i ← 0",
+        "  trong khi T[i] khác rỗng:",
+        "    nếu K < T[i]: i ← 2i + 1  (sang trái)",
+        "    ngược lại: i ← 2i + 2  (sang phải)",
+        "  T[i] ← K"
+      ],
+      "python": [
+        "def Chen(T, K):",
+        "    i = 0",
+        "    while T[i] is not None:",
+        "        if K < T[i]:",
+        "            i = 2 * i + 1",
+        "        else:",
+        "            i = 2 * i + 2",
+        "    T[i] = K",
+        "T = [None] * 15",
+        "for K in A:",
+        "    Chen(T, K)"
+      ],
+      "complexity": "Mỗi lần chèn đi từ gốc xuống nên số phép so sánh không vượt quá chiều cao cây. Dãy A đã sắp sẵn làm cây lệch hẳn một bên, khi đó dựng cây tốn O(n²).",
+      "counterLabels": { "cmp": "Số phép so sánh" },
+      "theory": {
+        "what": "Cây tìm kiếm nhị phân là cây mà ở mỗi nút, mọi số bên trái đều nhỏ hơn và mọi số bên phải đều lớn hơn nút đó. Dựng cây là lần lượt chèn từng số K vào chỗ trống phù hợp.",
+        "idea": "Giống xếp sách theo quy tắc: tới mỗi ngã rẽ, mã nhỏ hơn thì rẽ trái, mã lớn hơn thì rẽ phải, gặp kệ trống thì đặt vào.",
+        "tags": ["Lưu bằng mảng", "Con trái 2i + 1, con phải 2i + 2"],
+        "steps": [
+          "Bắt đầu từ gốc, `i = 0`.",
+          "Ô `T[i]` đã có số thì so sánh `K` với `T[i]`.",
+          "`K < T[i]` thì sang con trái `2i + 1`, ngược lại sang con phải `2i + 2`.",
+          "Gặp ô rỗng thì đặt `K` vào `T[i]`."
+        ]
+      },
+      "practice": {
+        "fn": "chen",
+        "task": "Viết hàm `chen(T, K)` chèn số `K` vào cây tìm kiếm nhị phân lưu trong danh sách `T` (ô trống là `None`), rồi trả về `T`. Dữ liệu luôn đủ chỗ và `K` chưa có trong cây.",
+        "example": "chen([50, 30, 70, None, None, None, None], 40) → [50, 30, 70, None, 40, None, None]",
+        "starter": [
+          "def chen(T, K):",
+          "    i = 0",
+          "    # Đi xuống trái hoặc phải tới khi gặp ô None",
+          "",
+          "    return T"
+        ],
+        "hint": "Trong khi `T[i] is not None`: nếu `K < T[i]` thì `i = 2 * i + 1`, ngược lại `i = 2 * i + 2`. Ra khỏi vòng lặp thì gán `T[i] = K`.",
+        "forbid": [],
+        "inPlace": 0,
+        "tests": [
+          { "args": [[50, 30, 70, null, null, null, null], 40], "expect": [50, 30, 70, null, 40, null, null] },
+          { "args": [[null, null, null, null, null, null, null], 9], "expect": [9, null, null, null, null, null, null] },
+          { "args": [[50, null, null, null, null, null, null], 20], "expect": [50, 20, null, null, null, null, null] },
+          { "args": [[50, null, null, null, null, null, null], 80], "expect": [50, null, 80, null, null, null, null] },
+          { "args": [[50, 30, 70, 20, 40, null, 80], 60], "expect": [50, 30, 70, 20, 40, 60, 80] },
+          { "args": [[50, 30, 70, null, 40, null, null, null, null, null, null, null, null, null, null], 35], "expect": [50, 30, 70, null, 40, null, null, null, null, 35, null, null, null, null, null] },
+          { "args": [[10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, null], 40], "expect": [10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, 40] },
+          { "args": [[50, 30, null, null, null, null, null], 70], "expect": [50, 30, 70, null, null, null, null] }
+        ]
+      }
+    },
+    {
+      "id": "tim",
+      "name": "Tìm trên cây",
+      "defaultInput": {
+        "array": [50, 30, 70, 20, 40, 80],
+        "key": 40
+      },
+      "pseudocode": [
+        "i ← 0",
+        "trong khi T[i] khác rỗng:",
+        "  nếu T[i] = K: trả về i",
+        "  nếu K < T[i]: i ← 2i + 1",
+        "  ngược lại: i ← 2i + 2",
+        "trả về −1  (không có K)"
+      ],
+      "python": [
+        "def TimKiem(T, K):",
+        "    i = 0",
+        "    while i < len(T) and T[i] is not None:",
+        "        if T[i] == K:",
+        "            return i",
+        "        elif K < T[i]:",
+        "            i = 2 * i + 1",
+        "        else:",
+        "            i = 2 * i + 2",
+        "    return -1"
+      ],
+      "complexity": "Số phép so sánh không vượt quá chiều cao cây. Cây cân đối có n nút thì khoảng log₂n, cây lệch hẳn một bên thì có thể tới n.",
+      "counterLabels": { "cmp": "Số phép so sánh" },
+      "theory": {
+        "what": "Tìm trên cây tìm kiếm nhị phân bắt đầu từ gốc. Mỗi lần so sánh K với nút đang xét thì biết ngay nên sang trái hay sang phải, nên bỏ được cả một cây con.",
+        "idea": "Giống tìm kiếm nhị phân: mỗi lần so sánh bỏ đi một phần dữ liệu chắc chắn không chứa K.",
+        "tags": ["Mỗi bước bỏ một cây con", "O(chiều cao cây)"],
+        "steps": [
+          "Bắt đầu từ gốc, `i = 0`.",
+          "Nếu `T[i] = K` thì trả về `i` và dừng.",
+          "`K < T[i]` thì sang con trái `2i + 1`, ngược lại sang con phải `2i + 2`.",
+          "Gặp ô rỗng hoặc ra ngoài mảng thì trả về −1."
+        ]
+      },
+      "practice": {
+        "fn": "tim_cay",
+        "task": "Viết hàm `tim_cay(T, K)` trả về chỉ số của `K` trong cây tìm kiếm nhị phân lưu ở danh sách `T` (ô trống là `None`); không có thì trả về −1.",
+        "example": "tim_cay([50, 30, 70, 20, 40, None, 80], 40) → 4",
+        "starter": [
+          "def tim_cay(T, K):",
+          "    i = 0",
+          "    # Lặp khi i còn trong danh sách và T[i] khác None",
+          "",
+          "    return -1"
+        ],
+        "hint": "Lặp khi `i < len(T) and T[i] is not None`. Bằng `K` thì `return i`; `K < T[i]` thì `i = 2 * i + 1`; ngược lại `i = 2 * i + 2`.",
+        "forbid": [".index(", "for "],
+        "tests": [
+          { "args": [[50, 30, 70, 20, 40, null, 80], 40], "expect": 4 },
+          { "args": [[50, 30, 70, 20, 40, null, 80], 50], "expect": 0 },
+          { "args": [[50, 30, 70, 20, 40, null, 80], 80], "expect": 6 },
+          { "args": [[50, 30, 70, 20, 40, null, 80], 60], "expect": -1 },
+          { "args": [[50, 30, 70, 20, 40, null, 80], 10], "expect": -1 },
+          { "args": [[null, null, null, null, null, null, null], 5], "expect": -1 },
+          { "args": [[50, 30, 70, 20, 40, 60, 80, null, null, 35, null, null, null, null, null], 35], "expect": 9 },
+          { "args": [[10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, null], 30], "expect": 6 }
+        ]
+      }
+    },
+    {
+      "id": "duyet-truoc",
+      "name": "Duyệt trước",
+      "defaultInput": {
+        "array": [50, 30, 70, 20, 40, 80],
+        "key": 40
+      },
+      "pseudocode": [
+        "DuyetTruoc(i):",
+        "  nếu T[i] rỗng: quay về",
+        "  in T[i]",
+        "  DuyetTruoc(2i + 1)",
+        "  DuyetTruoc(2i + 2)"
+      ],
+      "python": [
+        "def DuyetTruoc(i):",
+        "    if i >= len(T) or T[i] is None:",
+        "        return",
+        "    print(T[i])",
+        "    DuyetTruoc(2 * i + 1)",
+        "    DuyetTruoc(2 * i + 2)"
+      ],
+      "complexity": "Mỗi nút được ghé một lần nên cây n nút cần O(n).",
+      "counterLabels": {},
+      "theory": {
+        "what": "Duyệt trước đi qua mọi nút của cây theo thứ tự: in nút đang đứng, rồi tới cây con trái, rồi tới cây con phải. Vì vậy gốc luôn được in đầu tiên.",
+        "idea": "Giống đọc mục lục sách: đọc tên chương trước rồi mới tới các mục nhỏ bên trong.",
+        "tags": ["Đệ quy trên cây", "Nút, trái, phải", "O(n)"],
+        "steps": [
+          "Ô `T[i]` rỗng thì quay về.",
+          "In `T[i]`.",
+          "Duyệt trước cây con trái, bắt đầu từ `2i + 1`.",
+          "Duyệt trước cây con phải, bắt đầu từ `2i + 2`."
+        ]
+      },
+      "practice": {
+        "fn": "duyet_truoc",
+        "task": "Viết hàm đệ quy `duyet_truoc(T, i)` trả về danh sách giá trị các nút theo thứ tự duyệt trước, bắt đầu từ nút `i` của cây lưu trong danh sách `T`. Ô trống có giá trị `None`.",
+        "example": "duyet_truoc([50, 30, 70, 20, 40, None, 80], 0) → [50, 30, 20, 40, 70, 80]",
+        "starter": [
+          "def duyet_truoc(T, i):",
+          "    if i >= len(T) or T[i] is None:",
+          "        return []",
+          "    trai = duyet_truoc(T, 2 * i + 1)",
+          "    phai = duyet_truoc(T, 2 * i + 2)",
+          "    # Ghép T[i], trai, phai theo đúng thứ tự",
+          "",
+          "    return []"
+        ],
+        "hint": "Kết quả là `[T[i]] + trai + phai`.",
+        "forbid": ["sorted(", ".sort("],
+        "tests": [
+          { "args": [[50, 30, 70, 20, 40, null, 80], 0], "expect": [50, 30, 20, 40, 70, 80] },
+          { "args": [[9, null, null, null, null, null, null], 0], "expect": [9] },
+          { "args": [[null, null, null, null, null, null, null], 0], "expect": [] },
+          { "args": [[50, 30, 70, 20, 40, 60, 80, null, null, 35, null, null, null, null, null], 0], "expect": [50, 30, 20, 40, 35, 70, 60, 80] },
+          { "args": [[10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, null], 0], "expect": [10, 20, 30] },
+          { "args": [[30, 20, null, 10, null, null, null, null, null, null, null, null, null, null, null], 0], "expect": [30, 20, 10] },
+          { "args": [[50, 20, null, null, 40, null, null, null, null, 30, null, null, null, null, null], 0], "expect": [50, 20, 40, 30] },
+          { "args": [[5, 2, 8, 1, 3, 7, 9], 1], "expect": [2, 1, 3] }
+        ]
+      }
+    },
+    {
+      "id": "duyet-giua",
+      "name": "Duyệt giữa",
+      "defaultInput": {
+        "array": [50, 30, 70, 20, 40, 80],
+        "key": 40
+      },
+      "pseudocode": [
+        "DuyetGiua(i):",
+        "  nếu T[i] rỗng: quay về",
+        "  DuyetGiua(2i + 1)",
+        "  in T[i]",
+        "  DuyetGiua(2i + 2)"
+      ],
+      "python": [
+        "def DuyetGiua(i):",
+        "    if i >= len(T) or T[i] is None:",
+        "        return",
+        "    DuyetGiua(2 * i + 1)",
+        "    print(T[i])",
+        "    DuyetGiua(2 * i + 2)"
+      ],
+      "complexity": "Mỗi nút được ghé một lần nên cây n nút cần O(n).",
+      "counterLabels": {},
+      "theory": {
+        "what": "Duyệt giữa đi hết cây con trái, in nút đang đứng, rồi mới tới cây con phải. Với cây tìm kiếm nhị phân, cách này cho ra dãy tăng dần.",
+        "idea": "Giống đọc các nút từ trái sang phải khi nhìn cây từ trên xuống.",
+        "tags": ["Đệ quy trên cây", "Trái, nút, phải", "O(n)"],
+        "steps": [
+          "Ô `T[i]` rỗng thì quay về.",
+          "Duyệt giữa cây con trái, bắt đầu từ `2i + 1`.",
+          "In `T[i]`.",
+          "Duyệt giữa cây con phải, bắt đầu từ `2i + 2`."
+        ]
+      },
+      "practice": {
+        "fn": "duyet_giua",
+        "task": "Viết hàm đệ quy `duyet_giua(T, i)` trả về danh sách giá trị các nút theo thứ tự duyệt giữa, bắt đầu từ nút `i` của cây lưu trong danh sách `T`. Ô trống có giá trị `None`.",
+        "example": "duyet_giua([50, 30, 70, 20, 40, None, 80], 0) → [20, 30, 40, 50, 70, 80]",
+        "starter": [
+          "def duyet_giua(T, i):",
+          "    if i >= len(T) or T[i] is None:",
+          "        return []",
+          "    trai = duyet_giua(T, 2 * i + 1)",
+          "    phai = duyet_giua(T, 2 * i + 2)",
+          "    # Ghép T[i], trai, phai theo đúng thứ tự",
+          "",
+          "    return []"
+        ],
+        "hint": "Kết quả là `trai + [T[i]] + phai`.",
+        "forbid": ["sorted(", ".sort("],
+        "tests": [
+          { "args": [[50, 30, 70, 20, 40, null, 80], 0], "expect": [20, 30, 40, 50, 70, 80] },
+          { "args": [[9, null, null, null, null, null, null], 0], "expect": [9] },
+          { "args": [[null, null, null, null, null, null, null], 0], "expect": [] },
+          { "args": [[50, 30, 70, 20, 40, 60, 80, null, null, 35, null, null, null, null, null], 0], "expect": [20, 30, 35, 40, 50, 60, 70, 80] },
+          { "args": [[10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, null], 0], "expect": [10, 20, 30] },
+          { "args": [[30, 20, null, 10, null, null, null, null, null, null, null, null, null, null, null], 0], "expect": [10, 20, 30] },
+          { "args": [[50, 20, null, null, 40, null, null, null, null, 30, null, null, null, null, null], 0], "expect": [20, 30, 40, 50] },
+          { "args": [[5, 2, 8, 1, 3, 7, 9], 1], "expect": [1, 2, 3] }
+        ]
+      }
+    },
+    {
+      "id": "duyet-sau",
+      "name": "Duyệt sau",
+      "defaultInput": {
+        "array": [50, 30, 70, 20, 40, 80],
+        "key": 40
+      },
+      "pseudocode": [
+        "DuyetSau(i):",
+        "  nếu T[i] rỗng: quay về",
+        "  DuyetSau(2i + 1)",
+        "  DuyetSau(2i + 2)",
+        "  in T[i]"
+      ],
+      "python": [
+        "def DuyetSau(i):",
+        "    if i >= len(T) or T[i] is None:",
+        "        return",
+        "    DuyetSau(2 * i + 1)",
+        "    DuyetSau(2 * i + 2)",
+        "    print(T[i])"
+      ],
+      "complexity": "Mỗi nút được ghé một lần nên cây n nút cần O(n).",
+      "counterLabels": {},
+      "theory": {
+        "what": "Duyệt sau đi hết cây con trái, hết cây con phải rồi mới in nút đang đứng. Vì vậy gốc luôn được in cuối cùng.",
+        "idea": "Giống tính dung lượng thư mục: phải tính xong các thư mục con rồi mới tính được thư mục cha.",
+        "tags": ["Đệ quy trên cây", "Trái, phải, nút", "O(n)"],
+        "steps": [
+          "Ô `T[i]` rỗng thì quay về.",
+          "Duyệt sau cây con trái, bắt đầu từ `2i + 1`.",
+          "Duyệt sau cây con phải, bắt đầu từ `2i + 2`.",
+          "In `T[i]`."
+        ]
+      },
+      "practice": {
+        "fn": "duyet_sau",
+        "task": "Viết hàm đệ quy `duyet_sau(T, i)` trả về danh sách giá trị các nút theo thứ tự duyệt sau, bắt đầu từ nút `i` của cây lưu trong danh sách `T`. Ô trống có giá trị `None`.",
+        "example": "duyet_sau([50, 30, 70, 20, 40, None, 80], 0) → [20, 40, 30, 80, 70, 50]",
+        "starter": [
+          "def duyet_sau(T, i):",
+          "    if i >= len(T) or T[i] is None:",
+          "        return []",
+          "    trai = duyet_sau(T, 2 * i + 1)",
+          "    phai = duyet_sau(T, 2 * i + 2)",
+          "    # Ghép T[i], trai, phai theo đúng thứ tự",
+          "",
+          "    return []"
+        ],
+        "hint": "Kết quả là `trai + phai + [T[i]]`.",
+        "forbid": ["sorted(", ".sort("],
+        "tests": [
+          { "args": [[50, 30, 70, 20, 40, null, 80], 0], "expect": [20, 40, 30, 80, 70, 50] },
+          { "args": [[9, null, null, null, null, null, null], 0], "expect": [9] },
+          { "args": [[null, null, null, null, null, null, null], 0], "expect": [] },
+          { "args": [[50, 30, 70, 20, 40, 60, 80, null, null, 35, null, null, null, null, null], 0], "expect": [20, 35, 40, 30, 60, 80, 70, 50] },
+          { "args": [[10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, null], 0], "expect": [30, 20, 10] },
+          { "args": [[30, 20, null, 10, null, null, null, null, null, null, null, null, null, null, null], 0], "expect": [10, 20, 30] },
+          { "args": [[50, 20, null, null, 40, null, null, null, null, 30, null, null, null, null, null], 0], "expect": [30, 40, 20, 50] },
+          { "args": [[5, 2, 8, 1, 3, 7, 9], 1], "expect": [1, 3, 2] }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "cay-nhi-phan",
+    "nut-goc",
+    "nut-la",
+    "cay-tim-kiem",
+    "duyet-cay",
+    "chi-so"
+  ]
+}

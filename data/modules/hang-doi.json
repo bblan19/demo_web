@@ -1,0 +1,162 @@
+{
+  "id": "hang-doi",
+  "title": "Hàng đợi",
+  "order": 9,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Hàng đợi là cấu trúc dữ liệu thêm phần tử ở cuối và lấy phần tử ở đầu, nên phần tử vào trước sẽ ra trước. Bài này xem hai cách cài đặt: dùng danh sách và dùng mảng vòng.",
+  "defaultInput": [["enqueue", 5], ["enqueue", 8], ["enqueue", 2], ["dequeue"], ["enqueue", 9], ["dequeue"], ["dequeue"]],
+  "inputRule": {},
+  "algorithms": [
+    {
+      "id": "danh-sach",
+      "name": "Thêm và lấy (enqueue, dequeue)",
+      "defaultInput": [["enqueue", 5], ["enqueue", 8], ["enqueue", 2], ["dequeue"], ["enqueue", 9], ["dequeue"], ["dequeue"]],
+      "pseudocode": [
+        "enqueue(x):",
+        "  thêm x vào cuối Q",
+        "dequeue():",
+        "  nếu Q rỗng: báo hàng đợi rỗng",
+        "  lấy Q[0] ra, dồn các phần tử sau lên một chỗ"
+      ],
+      "python": [
+        "Q = []",
+        "def enqueue(x):",
+        "    Q.append(x)",
+        "def dequeue():",
+        "    if len(Q) == 0:",
+        "        return None",
+        "    return Q.pop(0)"
+      ],
+      "complexity": "enqueue là O(1). dequeue phải dồn các phần tử còn lại lên một chỗ nên là O(n); mảng vòng tránh được việc này.",
+      "counterLabels": {},
+      "theory": {
+        "what": "Hàng đợi có hai thao tác chính: `enqueue(x)` thêm x vào cuối hàng, `dequeue()` lấy phần tử ở đầu hàng ra. Phần tử vào trước luôn được lấy ra trước (FIFO).",
+        "idea": "Giống xếp hàng mua cơm ở căn tin: ai tới trước được mua trước, người mới tới đứng vào cuối hàng.",
+        "tags": ["Vào trước, ra trước", "Thêm ở cuối, lấy ở đầu"],
+        "steps": [
+          "Lúc đầu hàng đợi `Q` rỗng.",
+          "`enqueue(x)`: thêm x vào cuối `Q`.",
+          "`dequeue()`: nếu `Q` rỗng thì báo hàng đợi rỗng.",
+          "`dequeue()` khi còn phần tử: lấy `Q[0]` ra, các phần tử sau dồn lên một chỗ."
+        ]
+      },
+      "practice": {
+        "fn": "chay_hang_doi",
+        "task": "Viết hàm `chay_hang_doi(L)` thực hiện lần lượt các lệnh trong danh sách `L` trên một hàng đợi rỗng và trả về danh sách các giá trị được lấy ra. Mỗi lệnh có dạng `[\"enqueue\", x]` hoặc `[\"dequeue\"]`; gặp dequeue khi hàng đợi rỗng thì bỏ qua.",
+        "example": "chay_hang_doi([[\"enqueue\", 5], [\"enqueue\", 8], [\"dequeue\"]]) → [5]",
+        "starter": [
+          "def chay_hang_doi(L):",
+          "    Q = []",
+          "    ra = []",
+          "    for lenh in L:",
+          "        # lenh[0] là tên lệnh, lenh[1] là giá trị cần thêm",
+          "        pass",
+          "    return ra"
+        ],
+        "hint": "Nếu `lenh[0] == \"enqueue\"` thì `Q.append(lenh[1])`. Ngược lại, nếu `len(Q) > 0` thì `ra.append(Q.pop(0))`.",
+        "forbid": [],
+        "tests": [
+          { "args": [[["enqueue", 5], ["enqueue", 8], ["dequeue"]]], "expect": [5] },
+          { "args": [[]], "expect": [] },
+          { "args": [[["dequeue"]]], "expect": [] },
+          { "args": [[["enqueue", 1], ["enqueue", 2]]], "expect": [] },
+          { "args": [[["enqueue", 1], ["enqueue", 2], ["enqueue", 3], ["dequeue"], ["dequeue"], ["dequeue"]]], "expect": [1, 2, 3] },
+          { "args": [[["enqueue", 5], ["enqueue", 8], ["enqueue", 2], ["dequeue"], ["enqueue", 9], ["dequeue"], ["dequeue"]]], "expect": [5, 8, 2] },
+          { "args": [[["enqueue", 4], ["dequeue"], ["dequeue"], ["enqueue", 6], ["dequeue"]]], "expect": [4, 6] },
+          { "args": [[["dequeue"], ["enqueue", 7], ["enqueue", 3], ["dequeue"]]], "expect": [7] }
+        ]
+      }
+    },
+    {
+      "id": "vong",
+      "name": "Hàng đợi trong mảng vòng",
+      "defaultInput": [
+        ["enqueue", 5],
+        ["enqueue", 8],
+        ["enqueue", 2],
+        ["enqueue", 9],
+        ["dequeue"],
+        ["dequeue"],
+        ["enqueue", 7],
+        ["enqueue", 4],
+        ["enqueue", 6],
+        ["enqueue", 1]
+      ],
+      "pseudocode": [
+        "enqueue(x):",
+        "  nếu count = N: báo hàng đợi đầy",
+        "  rear ← (front + count) mod N",
+        "  Q[rear] ← x;  count ← count + 1",
+        "dequeue():",
+        "  nếu count = 0: báo hàng đợi rỗng",
+        "  x ← Q[front]",
+        "  front ← (front + 1) mod N;  count ← count − 1"
+      ],
+      "python": [
+        "def enqueue(x):",
+        "    global count",
+        "    if count == N:",
+        "        return False",
+        "    rear = (front + count) % N",
+        "    Q[rear] = x",
+        "    count = count + 1",
+        "def dequeue():",
+        "    global front, count",
+        "    if count == 0:",
+        "        return None",
+        "    x = Q[front]",
+        "    front = (front + 1) % N",
+        "    count = count - 1",
+        "    return x"
+      ],
+      "complexity": "Cả enqueue và dequeue đều là O(1) vì không phải dồn phần tử. Đổi lại hàng đợi chỉ chứa được tối đa N phần tử.",
+      "counterLabels": {},
+      "theory": {
+        "what": "Mảng vòng lưu hàng đợi trong N ô cố định: đi hết ô cuối thì quay lại ô 0. `front` là ô của phần tử đầu hàng, `count` là số phần tử đang có, ô sẽ ghi tiếp theo là `rear = (front + count) mod N`.",
+        "idea": "Giống dãy ghế xếp thành vòng tròn: người ở đầu đi thì chỗ đó trống, người tới sau ngồi vào được mà không ai phải dời chỗ.",
+        "tags": ["Vào trước, ra trước", "Phép chia lấy dư", "O(1) mỗi lệnh"],
+        "steps": [
+          "Lúc đầu `front = 0`, `count = 0`.",
+          "`enqueue(x)`: nếu `count = N` thì hàng đợi đầy, không thêm được.",
+          "Còn chỗ thì tính `rear = (front + count) mod N`, ghi `Q[rear] = x`, tăng `count`.",
+          "`dequeue()`: lấy `Q[front]`, dời `front` sang `(front + 1) mod N`, giảm `count`."
+        ]
+      },
+      "practice": {
+        "fn": "o_duoc_ghi",
+        "task": "Hàng đợi nằm trong mảng vòng có `N` ô, lúc đầu rỗng với `front = 0`. Viết hàm `o_duoc_ghi(L, N)` thực hiện các lệnh `[\"enqueue\", x]` và `[\"dequeue\"]` trong `L`, trả về danh sách chỉ số ô mà mỗi lệnh enqueue ghi vào; hàng đợi đầy thì ghi −1. Dequeue khi rỗng thì bỏ qua.",
+        "example": "o_duoc_ghi([[\"enqueue\", 5], [\"dequeue\"], [\"enqueue\", 8], [\"enqueue\", 2]], 2) → [0, 1, 0]",
+        "starter": [
+          "def o_duoc_ghi(L, N):",
+          "    front = 0",
+          "    count = 0",
+          "    ra = []",
+          "    for lenh in L:",
+          "        # enqueue: tính rear rồi thêm vào ra; dequeue: dời front",
+          "        pass",
+          "    return ra"
+        ],
+        "hint": "Với enqueue: nếu `count == N` thì `ra.append(-1)`, ngược lại `ra.append((front + count) % N)` rồi tăng `count`. Với dequeue khi `count > 0`: `front = (front + 1) % N` rồi giảm `count`.",
+        "forbid": [],
+        "tests": [
+          { "args": [[["enqueue", 5], ["dequeue"], ["enqueue", 8], ["enqueue", 2]], 2], "expect": [0, 1, 0] },
+          { "args": [[], 3], "expect": [] },
+          { "args": [[["dequeue"], ["enqueue", 1]], 3], "expect": [0] },
+          { "args": [[["enqueue", 1], ["enqueue", 2], ["enqueue", 3]], 2], "expect": [0, 1, -1] },
+          { "args": [[["enqueue", 5], ["enqueue", 8], ["enqueue", 2], ["enqueue", 9], ["dequeue"], ["dequeue"], ["enqueue", 7], ["enqueue", 4], ["enqueue", 6], ["enqueue", 1]], 5], "expect": [0, 1, 2, 3, 4, 0, 1, -1] },
+          { "args": [[["enqueue", 1], ["dequeue"], ["enqueue", 2], ["dequeue"], ["enqueue", 3]], 1], "expect": [0, 0, 0] },
+          { "args": [[["enqueue", 1], ["enqueue", 2], ["enqueue", 3], ["dequeue"], ["enqueue", 4], ["dequeue"], ["enqueue", 5]], 3], "expect": [0, 1, 2, 0, 1] },
+          { "args": [[["enqueue", 1], ["enqueue", 2], ["dequeue"], ["dequeue"], ["dequeue"], ["enqueue", 3]], 4], "expect": [0, 1, 2] }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "hang-doi",
+    "fifo",
+    "enqueue",
+    "dequeue",
+    "mang-vong"
+  ]
+}

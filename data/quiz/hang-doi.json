@@ -1,0 +1,83 @@
+{
+  "module": "hang-doi",
+  "questions": [
+    {
+      "id": "hang-doi-01",
+      "algorithm": null,
+      "level": "nhan-biet",
+      "question": "Hàng đợi hoạt động theo quy tắc nào?",
+      "options": ["Vào trước, ra trước", "Vào sau, ra trước", "Số lớn ra trước", "Ra theo thứ tự bất kỳ"],
+      "answer": 0,
+      "explain": "Thêm ở cuối và lấy ở đầu nên phần tử vào trước được lấy ra trước."
+    },
+    {
+      "id": "hang-doi-02",
+      "algorithm": null,
+      "level": "thong-hieu",
+      "question": "Tình huống nào phù hợp với hàng đợi?",
+      "options": [
+        "Nút Hoàn tác (Ctrl + Z) khi soạn văn bản",
+        "Các tài liệu chờ in ở một máy in",
+        "Chồng đĩa trong bếp",
+        "Nút Quay lại của trình duyệt"
+      ],
+      "answer": 1,
+      "explain": "Tài liệu gửi trước được in trước. Ba tình huống còn lại đều lấy thứ mới nhất ra trước nên hợp với ngăn xếp."
+    },
+    {
+      "id": "hang-doi-03",
+      "algorithm": "danh-sach",
+      "level": "nhan-biet",
+      "question": "Lệnh enqueue(x) đặt x vào đâu?",
+      "options": ["Cuối hàng đợi", "Đầu hàng đợi", "Giữa hàng đợi", "Vị trí theo thứ tự tăng dần"],
+      "answer": 0,
+      "explain": "Phần tử mới luôn đứng ở cuối hàng."
+    },
+    {
+      "id": "hang-doi-04",
+      "algorithm": "danh-sach",
+      "level": "van-dung",
+      "question": "Từ hàng đợi rỗng, chạy enqueue 4, enqueue 7, dequeue, enqueue 1, dequeue, dequeue. Thứ tự các số lấy ra là gì?",
+      "options": ["4, 7, 1", "7, 1, 4", "4, 1, 7", "1, 7, 4"],
+      "answer": 0,
+      "explain": "Thứ tự lấy ra luôn giống thứ tự thêm vào."
+    },
+    {
+      "id": "hang-doi-05",
+      "algorithm": "vong",
+      "level": "nhan-biet",
+      "question": "Trong mảng vòng, biến front cho biết điều gì?",
+      "options": [
+        "Ô chứa phần tử ở đầu hàng, sẽ được lấy ra tiếp theo",
+        "Ô sẽ ghi phần tử mới",
+        "Số phần tử đang có",
+        "Ô cuối cùng của mảng"
+      ],
+      "answer": 0,
+      "explain": "Ô sẽ ghi phần tử mới là rear = (front + count) mod N."
+    },
+    {
+      "id": "hang-doi-06",
+      "algorithm": "vong",
+      "level": "thong-hieu",
+      "question": "Vì sao dùng mảng vòng thì dequeue nhanh hơn dùng danh sách?",
+      "options": [
+        "Chỉ cần dời front, không phải dồn các phần tử còn lại",
+        "Vì mảng vòng chứa được nhiều phần tử hơn",
+        "Vì các phần tử đã được sắp xếp",
+        "Vì không cần biến đếm số phần tử"
+      ],
+      "answer": 0,
+      "explain": "Các phần tử đứng yên tại chỗ, chỉ có front chuyển sang ô kế tiếp."
+    },
+    {
+      "id": "hang-doi-07",
+      "algorithm": "vong",
+      "level": "van-dung",
+      "question": "Mảng vòng có N = 5, front = 3, count = 3. Lệnh enqueue tiếp theo ghi vào ô nào?",
+      "options": ["Ô 0", "Ô 4", "Ô 1", "Ô 6"],
+      "answer": 2,
+      "explain": "rear = (3 + 3) mod 5 = 6 mod 5 = 1."
+    }
+  ]
+}
