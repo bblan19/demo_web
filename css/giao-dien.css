@@ -65,11 +65,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .site-top .in { max-width: 1400px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; gap: 10px; }
 .site-top .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: #fff; text-decoration: none; margin-right: auto; white-space: nowrap; }
 .site-top .logo svg { flex: none; }
-.site-top nav { display: flex; gap: 2px; }
+.site-top nav { position: relative; display: flex; gap: 2px; }
 .site-top nav a, .site-top .link { position: relative; padding: 9px 11px; border-radius: 10px; color: #D3E2DF; text-decoration: none; font-weight: 500; font-size: 15px; background: none; border: 0; white-space: nowrap; }
 .site-top nav a:hover, .site-top .link:hover { color: #fff; background: rgba(255,255,255,.08); }
 .site-top nav a.on { color: #fff; }
-.site-top nav a.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--lime); }
+.site-top nav .bar { position: absolute; left: 0; bottom: 3px; width: 0; height: 3px; border-radius: 2px; background: var(--lime); pointer-events: none; }   /* vạch trượt theo mục đang xem, khung.js đặt vị trí */
+.site-top nav .bar.go { transition: transform .3s ease, width .3s ease; }
 .site-top .link[aria-pressed="true"] { color: #1B2E2C; background: var(--lime); }
 .site-top .icon { display: inline-grid; place-items: center; min-width: 42px; min-height: 40px; border-radius: 11px; border: 1px solid rgba(255,255,255,.22); background: none; color: #fff; }
 .site-top .icon svg { width: 20px; height: 20px; }
