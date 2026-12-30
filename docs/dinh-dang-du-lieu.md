@@ -71,7 +71,33 @@ Với các bài vẽ dạng lưới, bước mô phỏng dùng trường grid (m
   "vars": { "i": 1, "j": 2, "s": 15 }, "line": 3, "explain": "Cộng B[1][2]=6 vào s, được s = 21." }
 ```
 
-Dạng bước cho các bài có cây (Đệ quy, Chia để trị, Cây nhị phân) sẽ bổ sung ở đợt 2.
+### Bài 4 đến 9: bước có trường kind
+
+Sáu bài nâng cao không vẽ mảng một chiều nên bước không có array hay grid. Thay vào đó có trường kind cho biết cách vẽ, và phần hình do `engine/robot-khoi.js` lo. Các trường vars, line, linePy, explain, cmp, sw dùng như trên; compare, swap, done để mảng rỗng (riêng "tron" ghi compare là mã hai phần tử đang so sánh).
+
+| kind | Dùng cho | Trường của hình |
+| --- | --- | --- |
+| goi | Giai thừa, Fibonacci | nodes (cây lời gọi), depth, leaves (số lá), wide (true nếu mỗi tầng một nút), stack (ngăn xếp lời gọi), cap (số tầng nhiều nhất của stack) |
+| hanoi | Tháp Hà Nội | rods (3 cọc, mỗi cọc ghi cỡ đĩa từ đáy lên), carry (đĩa vừa chuyển), stack, cap |
+| tron | Sắp xếp trộn | n, depth, segs (các đoạn), cells (các phần tử), badge (chữ trong bảng so sánh), carry (phần tử vừa đưa vào B), hand (0 lấy từ L, 1 lấy từ R) |
+| cay | Cây nhị phân | size (số ô của T), nodes, cur (ô đang xét), key (số K đang đi xuống), bot (nút robot đang đứng), row và rowName (hàng dưới cùng), badge |
+| me-cung | BFS, DFS | maze (0 đi được, 1 tường), st (trạng thái từng ô), txt (chữ trong ô), from, to, bot (ô robot đứng), wait (các ô đang chờ), waitName, waitEnd ("top" hoặc "bottom": đầu lấy ra nằm ở trên hay ở dưới) |
+| ngan-xep | Ngăn xếp | stack, out (đã lấy ra), chips (các lệnh), perRow, badge, carry |
+| hang-doi | Hàng đợi | queue, out, chips, carry (vừa lấy ra), fresh (vừa thêm vào) |
+| vong | Hàng đợi trong mảng vòng | size, slots (ô trống ghi null), front, count, out, chips, carry, fresh |
+
+Mỗi khối trong hình có trường st là màu trạng thái: idle, cmp, swap, done, way (xem `docs/giao-dien-chung.md`). Khối giữ nguyên id giữa hai bước thì trượt từ chỗ cũ sang chỗ mới, nên không đổi id của một phần tử đang được di chuyển.
+
+Dữ liệu vào (defaultInput) của từng bài:
+
+| Bài | Dạng dữ liệu |
+| --- | --- |
+| de-quy | một số n |
+| chia-de-tri | dãy số |
+| cay-nhi-phan | {"array": [50, 30, 70], "key": 40}, key chỉ dùng khi tìm |
+| do-thi | mảng hai chiều 6 hàng, 8 cột, gồm 0 và 1; xuất phát ở góc trên trái, đích ở góc dưới phải |
+| ngan-xep | [["push", 5], ["pop"]], hoặc {"text": "([])"} với bài kiểm tra dấu ngoặc |
+| hang-doi | [["enqueue", 5], ["dequeue"]] |
 
 ## 3. Nội dung bài: data/modules/<mã-bài>.json
 

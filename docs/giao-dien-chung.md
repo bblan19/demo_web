@@ -20,8 +20,11 @@ Tất cả màu khai báo bằng biến ở đầu `css/giao-dien.css`. Muốn �
 | Đang xét, so sánh | `--st-cmp` / `--st-cmp-b` | Vàng cam |
 | Đổi chỗ, cập nhật, tìm thấy | `--st-swap` / `--st-swap-b` | Xanh ngọc |
 | Đã cố định | `--st-done` / `--st-done-b` | Xám nhạt |
+| Đường đi tìm được (mê cung) | `--st-way` / `--st-way-b` | Xanh chanh |
 
-`engine/render-array.js` đọc thẳng các biến này, nên đổi màu ở CSS là hình mô phỏng đổi theo.
+Tường mê cung dùng biến `--st-wall`.
+
+`engine/render-array.js`, `engine/robot.js` và `engine/robot-khoi.js` đọc thẳng các biến này, nên đổi màu ở CSS là hình mô phỏng đổi theo.
 
 ## Chế độ sáng / tối
 
@@ -43,6 +46,8 @@ Trang bài học: `engine/lesson.js` tự gọi khung, chỉ cần nạp `khung.
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/lesson.js"></script>
 ```
+
+Muốn vẽ bằng robot thì nạp thêm `engine/robot.js` trước `lesson.js`. Bài 4 đến 9 nạp thêm `engine/robot-khoi.js` ngay sau `robot.js` và truyền `render: RenderKhoi` cho `Lesson.mount`.
 
 Trang khác (ví dụ trang giáo viên) tự gọi:
 

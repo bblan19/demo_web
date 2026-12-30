@@ -24,8 +24,8 @@ Thiết bị cần thử: máy tính (Chrome và một trình duyệt khác) và
 | B1 | Mở trang chủ | Dải đầu trang có hình nền, tiêu đề, 2 nút, ô tiến độ; bên phải robot đang tự sắp xếp dãy 5, 3, 9, 7, 2 | | |
 | B2 | Cuộn xuống | Mục Cách học (4 bước) và Lộ trình hiện dần lên | | |
 | B3 | Xem lộ trình | 3 bài nhóm Cơ bản, 6 bài nhóm Nâng cao, cạnh tên nhóm có dòng chú thích; mỗi thẻ có hình minh hoạ riêng | | |
-| B4 | Bấm thẻ Mảng, Sắp xếp, Tìm kiếm | Mở đúng bài | | |
-| B5 | Bấm thẻ bài "Sắp có" | Không mở đi đâu, thẻ nhạt màu | | |
+| B4 | Bấm lần lượt 9 thẻ bài | Mở đúng bài | | |
+| B5 | Xem trạng thái trên 9 thẻ | Tất cả ghi "Vào học", không còn thẻ "Sắp có" | | |
 | B6 | Học hết một bài (bấm Tới đến bước cuối) rồi quay lại trang chủ | Ô tiến độ tăng, thẻ bài đó ghi "Đã học ✓", nút Học tiếp dẫn tới bài chưa học | | |
 
 ## C. Trang bài học (làm cho cả 3 bài: Mảng, Sắp xếp, Tìm kiếm)
@@ -46,6 +46,28 @@ Thiết bị cần thử: máy tính (Chrome và một trình duyệt khác) và
 | C12 | Bấm Ngẫu nhiên | Dãy mới, robot vẽ lại đúng số thùng | | | |
 | C13 | Chế độ trình chiếu | Ẩn lộ trình, chữ to hơn; bấm lại thì thoát | | | |
 | C14 | Điện thoại: khung code nằm dưới | Ngay dưới robot có một dòng hiện câu lệnh đang chạy | | | |
+
+## C2. Sáu bài nâng cao
+
+C1, C2, C7 đến C9, C12 đến C14 ở trên áp dụng cho cả 6 bài này. Thêm các dòng sau, bấm **Ví dụ mẫu** trước khi chạy:
+
+| Mã | Bài | Thao tác | Kết quả mong đợi | Máy tính | Điện thoại |
+| --- | --- | --- | --- | --- | --- |
+| N1 | Đệ quy | Giai thừa, chạy hết | 4! = 24 sau 5 lần gọi hàm; ngăn xếp lời gọi cao dần tới GT(0) rồi thấp dần tới rỗng | | |
+| N2 | Đệ quy | Fibonacci, chạy hết | F(4) = 3 sau 9 lần gọi hàm; cây lời gọi có 9 nút | | |
+| N3 | Đệ quy | Tháp Hà Nội, chạy hết | 3 đĩa cần 7 lần chuyển; không lúc nào đĩa lớn nằm trên đĩa nhỏ | | |
+| N4 | Đệ quy | Nhập n = 9 | Báo lỗi đỏ, ghi rõ khoảng n được nhập | | |
+| N5 | Chia để trị | Chạy hết | Dãy 5, 3, 9, 7, 2 được chia tới từng phần tử rồi trộn thành 2, 3, 5, 7, 9 sau 7 phép so sánh | | |
+| N6 | Cây nhị phân | Dựng cây, chạy hết | 6 nút, 8 phép so sánh; số trong cây khớp với mảng T bên dưới (con trái 2i + 1, con phải 2i + 2) | | |
+| N7 | Cây nhị phân | Tìm trên cây với K = 40, rồi K = 60 | Thấy 40 ở T[4] sau 3 phép so sánh; 60 không có trong cây | | |
+| N8 | Cây nhị phân | Ba cách duyệt, chạy hết | Trước: 50, 30, 20, 40, 70, 80. Giữa: 20, 30, 40, 50, 70, 80. Sau: 20, 40, 30, 80, 70, 50 | | |
+| N9 | Đồ thị & Mê cung | BFS rồi DFS, chạy hết | BFS cho đường 12 bước, DFS cho đường 14 bước; đường đi màu xanh chanh | | |
+| N10 | Đồ thị & Mê cung | Bấm vào một ô trên hình | Ô đổi giữa tường và đi được, mô phỏng chạy lại từ đầu; ô X và Đ không đổi được | | |
+| N11 | Đồ thị & Mê cung | Bấm chặn hết các ô quanh X | Chạy hết thì báo không có đường đi | | |
+| N12 | Ngăn xếp | push, pop, chạy hết | Lấy ra theo thứ tự 2, 9, 8 | | |
+| N13 | Ngăn xếp | Dấu ngoặc: chạy ví dụ mẫu, rồi nhập ([)] | Ví dụ mẫu đúng; ([)] báo sai vì [ không đi với ) | | |
+| N14 | Hàng đợi | enqueue, dequeue, chạy hết | Lấy ra theo thứ tự 5, 8, 2; các thùng sau dồn lên | | |
+| N15 | Hàng đợi | Mảng vòng, chạy hết | enqueue 4 vòng về ô 0; enqueue 1 bị báo đầy | | |
 
 ## D. Thực hành viết code (làm cho ít nhất 1 thuật toán mỗi bài)
 
