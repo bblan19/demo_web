@@ -13,12 +13,13 @@
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/robot.js"></script>
-<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
 <script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
 /* Bài 8. Ngăn xếp: phần sinh bước của push, pop trên mảng S và bài kiểm tra dấu ngoặc.
- * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
  * Nội dung chữ nằm ở data/modules/ngan-xep.json và data/quiz/ngan-xep.json.
  * Dữ liệu vào: danh sách lệnh [["push", 5], ["pop"]], hoặc { text } là chuỗi dấu ngoặc.
  * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). */
@@ -80,16 +81,16 @@ const ALGORITHMS = {
           push({ line: 2, linePy: 5, vars: vars(c), explain: `Gặp ngoặc mở ${c}: push vào S, chờ ngoặc đóng tương ứng.` });
           continue;
         }
-        if (!S.length) { push({ line: 3, linePy: 7, vars: vars(c), explain: `Xong! Gặp ngoặc đóng ${c} mà S rỗng, không có ngoặc mở: chuỗi sai.` }); return steps; }
+        if (!S.length) { push({ badge: "chuỗi sai", line: 3, linePy: 7, vars: vars(c), explain: `Xong! Gặp ngoặc đóng ${c} mà S rỗng, không có ngoặc mở: chuỗi sai.` }); return steps; }
         const top = S[S.length - 1], ok = PAIR[c] === top.v;
         st.cmp++; top.st = "cmp";
         push({ line: 4, linePy: 6, badge: `${top.v} ${c}  ${ok ? "khớp" : "không khớp"}`, vars: { đỉnh: top.v, ...vars(c) }, explain: `Gặp ngoặc đóng ${c}: so với đỉnh S là ${top.v}, ` + (ok ? "hai dấu khớp nhau." : "không khớp.") });
         S.pop();
-        if (!ok) { push({ line: 4, linePy: 7, vars: vars(c), explain: `Xong! ${top.v} không đi với ${c}: chuỗi sai.` }); return steps; }
+        if (!ok) { push({ badge: "chuỗi sai", line: 4, linePy: 7, vars: vars(c), explain: `Xong! ${top.v} không đi với ${c}: chuỗi sai.` }); return steps; }
         push({ line: 4, linePy: 6, vars: vars(c), explain: `Lấy ${top.v} ra khỏi S. Cặp ${top.v}${c} đã xong.` });
       }
       at = chars.length; S.forEach((b) => { b.st = "cmp"; });
-      push({ line: 5, linePy: 8, vars: vars(), explain: S.length ? `Xong! Hết chuỗi mà S còn ${S.length} ngoặc mở chưa đóng: chuỗi sai.` : "Xong! Hết chuỗi và S rỗng: các dấu ngoặc đúng." });
+      push({ badge: S.length ? "chuỗi sai" : "chuỗi đúng", line: 5, linePy: 8, vars: vars(), explain: S.length ? `Xong! Hết chuỗi mà S còn ${S.length} ngoặc mở chưa đóng: chuỗi sai.` : "Xong! Hết chuỗi và S rỗng: các dấu ngoặc đúng." });
       return steps;
     }
   }
@@ -146,7 +147,7 @@ const FALLBACK = {
 };
 
 Lesson.mount({
-  id: "ngan-xep", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi,
+  id: "ngan-xep", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
   parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
   formatInput: (v) => (v.text ? v.text : v.map((o) => o.join(" ")).join(", ")),
   inputFits: (v, algo) => !!v.text === (algo.id === "dau-ngoac"),

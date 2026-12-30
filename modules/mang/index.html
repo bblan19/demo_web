@@ -13,11 +13,13 @@
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/robot.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
 <script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
 /* Bài 1. Mảng: phần sinh bước của các thuật toán duyệt mảng một chiều.
- * Giao diện, điều khiển, lý thuyết, thực hành do engine/lesson.js lo.
+ * Giao diện, điều khiển, lý thuyết, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
  * line  = dòng mã giả đang chạy, linePy = dòng Python đang chạy (đếm từ 0, theo data/modules/mang.json).
  * Quy ước màu: compare = ô đang đọc / so sánh, swap = ô đang giữ giá trị Max/Min hoặc đã được đếm, done = ô đã duyệt.
  * Các thuật toán mảng hai chiều (tong-hai-chieu, duyet-ma-tran, trung-binh-hang) cần bộ vẽ dạng lưới, chưa có ở đây. */
@@ -126,7 +128,11 @@ const FALLBACK = {
   glossary: []
 };
 
-Lesson.mount({ id: "mang", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK });
+Lesson.mount({
+  id: "mang", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
+  legend: (algo) => [["idle", "Chưa đọc"], ["cmp", "Đang đọc"],
+    ...({ "lon-nhat": [["swap", "Đang giữ Max"]], "nho-nhat": [["swap", "Đang giữ Min"]], dem: [["swap", "Đã đếm vào d"]] }[algo.id] || []), ["done", "Đã đọc"]]
+});
 </script>
 </body>
 </html>

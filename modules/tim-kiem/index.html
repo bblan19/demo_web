@@ -13,24 +13,26 @@
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/robot.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
 <script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
 /* Bài 3. Tìm kiếm: chỉ còn phần sinh bước của 2 thuật toán và hàm đọc ô nhập (dãy + K).
- * Giao diện, điều khiển, câu hỏi, thuật ngữ do engine/lesson.js lo.
+ * Giao diện, điều khiển, câu hỏi, thuật ngữ do engine/lesson.js lo; hình vẽ nằm ở ve.js.
  * Dữ liệu vào của mỗi thuật toán là { array, key }.
  * line  = dòng mã giả đang chạy, linePy = dòng Python đang chạy (đếm từ 0, theo FALLBACK.module bên dưới).
- * dim   = các ô đã bị loại (vẽ mờ). Quy ước đếm: tìm nhị phân tính 1 phép so sánh cho mỗi vòng lặp (A[mid] với K). */
+ * dim   = các ô đã bị loại (vẽ mờ), open = các ô đã so sánh với K (hộp mở nắp). Quy ước đếm: tìm nhị phân tính 1 phép so sánh cho mỗi vòng lặp (A[mid] với K). */
 
 const range = (from, to) => { const r = []; for (let i = from; i <= to; i++) r.push(i); return r; };
 const isSorted = (a) => a.every((v, i) => i === 0 || a[i - 1] <= v);
 const NOT_SORTED = "Dãy chưa sắp xếp tăng dần nên không dùng được tìm kiếm nhị phân. Hãy nhập dãy tăng dần hoặc chọn tìm tuần tự.";
 
 function makeRecorder(a, K) {
-  const steps = [], st = { cmp: 0 };
+  const steps = [], st = { cmp: 0, open: [] };
   const push = (o) => steps.push(Object.assign({
     array: a.slice(), compare: [], swap: [], done: [], dim: [], ptr: {}, vars: { K },
-    line: -1, linePy: -1, explain: "", cmp: st.cmp, anim: null
+    line: -1, linePy: -1, explain: "", cmp: st.cmp, open: st.open.slice(), anim: null
   }, o));
   return { steps, st, push };
 }
@@ -43,7 +45,7 @@ const ALGORITHMS = {
       const n = a.length, { steps, st, push } = makeRecorder(a, K);
       push({ linePy: 1, explain: `Tìm K = ${K} trong dãy ${n} phần tử. Duyệt lần lượt từ đầu dãy.` });
       for (let i = 0; i < n; i++) {
-        st.cmp++;
+        st.cmp++; st.open.push(i);
         const hit = a[i] === K, gone = range(0, i - 1);
         push({ line: 1, linePy: 2, vars: { K, i }, ptr: { i }, compare: [i], dim: gone,
           explain: `So sánh A[${i}]=${a[i]} với K=${K}: ` + (hit ? "bằng nhau nên tìm thấy." : "khác nhau nên xét phần tử tiếp theo.") });
@@ -75,7 +77,7 @@ const ALGORITHMS = {
         const mid = Math.floor((left + right) / 2), v = a[mid];
         const base = { vars: { K, left, right, mid }, ptr: { left, mid, right }, dim: out(left, right) };
         push(Object.assign({ line: 2, linePy: 4, explain: `Xét đoạn A[${left}..${right}]: mid = (${left} + ${right}) // 2 = ${mid}.` }, base));
-        st.cmp++;
+        st.cmp++; st.open.push(mid);
         push(Object.assign({ line: 3, linePy: 5, compare: [mid],
           explain: `So sánh A[${mid}]=${v} với K=${K}: ` + (v === K ? "bằng nhau nên tìm thấy." : "khác nhau, chưa tìm thấy.") }, base));
         if (v === K) {
@@ -194,7 +196,7 @@ const FALLBACK = {
 
 Lesson.mount({
   found: true,                 // ô trong done là phần tử tìm thấy: tô xanh ngọc
-  id: "tim-kiem", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK,
+  id: "tim-kiem", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
   parseInput, formatInput, randomInput,
   inputLabel: "Dãy số ; K = giá trị cần tìm (2–12 số, 0–99):"
 });

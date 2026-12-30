@@ -13,12 +13,13 @@
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/robot.js"></script>
-<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
 <script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
 /* Bài 9. Hàng đợi: phần sinh bước của enqueue, dequeue trên danh sách và trên mảng vòng.
- * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
  * Nội dung chữ nằm ở data/modules/hang-doi.json và data/quiz/hang-doi.json.
  * Dữ liệu vào: danh sách lệnh [["enqueue", 5], ["dequeue"]].
  * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). */
@@ -40,14 +41,14 @@ const ALGORITHMS = {
   "danh-sach": {
     gen(ops) {
       const Q = [], out = [];
-      let at = -1, carry = null, fresh = null;
-      const { steps, push } = makeRecorder(() => ({ kind: "hang-doi", queue: Q.map((b) => ({ ...b })), out: out.map((b) => ({ ...b })), carry, fresh, chips: chipsOf(ops, at) }));
+      let at = -1, carry = null;
+      const { steps, push } = makeRecorder(() => ({ kind: "hang-doi", queue: Q.map((b) => ({ ...b })), out: out.map((b) => ({ ...b })), carry, chips: chipsOf(ops, at) }));
       const vars = () => ({ "số phần tử": Q.length, Q: `[${Q.map((b) => b.v).join(", ")}]` });
       push({ linePy: 0, vars: vars(), explain: "Hàng đợi Q đang rỗng. Lần lượt thực hiện các lệnh bên dưới." });
       ops.forEach(([op, x], i) => {
-        at = i; carry = fresh = null; Q.forEach((b) => { b.st = "idle"; });
+        at = i; carry = null; Q.forEach((b) => { b.st = "idle"; });
         if (op === "enqueue") {
-          Q.push({ id: i, v: x, st: "swap" }); fresh = i;
+          Q.push({ id: i, v: x, st: "swap" });
           push({ line: 1, linePy: 2, vars: { x, ...vars() }, explain: `enqueue ${x}: thêm ${x} vào cuối hàng` + (Q.length > 1 ? `, sau ${Q[Q.length - 2].v}.` : ". Hàng đang rỗng nên nó cũng đứng đầu.") });
         } else if (!Q.length) {
           push({ line: 3, linePy: 5, vars: vars(), explain: "dequeue: hàng đợi đang rỗng, không có gì để lấy ra." });
@@ -57,7 +58,7 @@ const ALGORITHMS = {
           push({ line: 4, linePy: 6, vars: { "lấy ra": b.v, ...vars() }, explain: `dequeue: lấy ${b.v} ở đầu hàng ra.` + (Q.length ? ` Các phần tử sau dồn lên một chỗ, ${Q[0].v} đứng đầu.` : " Hàng đợi thành rỗng.") });
         }
       });
-      at = ops.length; carry = fresh = null; Q.forEach((b) => { b.st = "idle"; });
+      at = ops.length; carry = null; Q.forEach((b) => { b.st = "idle"; });
       push({ vars: vars(), explain: "Xong! " + (out.length ? `Thứ tự lấy ra: ${out.map((b) => b.v).join(", ")}. Vào trước thì ra trước.` : "Chưa có phần tử nào được lấy ra.") });
       return steps;
     }
@@ -68,16 +69,16 @@ const ALGORITHMS = {
   vong: {
     gen(ops) {
       const slots = Array(N).fill(null), out = [];
-      let at = -1, carry = null, fresh = null, front = 0, count = 0;
-      const { steps, push } = makeRecorder(() => ({ kind: "vong", size: N, slots: slots.map((b) => (b ? { ...b } : null)), front, count, out: out.map((b) => ({ ...b })), carry, fresh, chips: chipsOf(ops, at) }));
+      let at = -1, carry = null, front = 0, count = 0;
+      const { steps, push } = makeRecorder(() => ({ kind: "vong", size: N, slots: slots.map((b) => (b ? { ...b } : null)), front, count, out: out.map((b) => ({ ...b })), carry, chips: chipsOf(ops, at) }));
       const vars = () => ({ N, front, count, rear: (front + count) % N });
       push({ vars: vars(), explain: `Mảng Q có N = ${N} ô. front là ô lấy ra, rear là ô sẽ ghi tiếp theo.` });
       ops.forEach(([op, x], i) => {
-        at = i; carry = fresh = null; slots.forEach((b) => { if (b) b.st = "idle"; });
+        at = i; carry = null; slots.forEach((b) => { if (b) b.st = "idle"; });
         if (op === "enqueue") {
           if (count === N) { push({ line: 1, linePy: 3, vars: { x, ...vars() }, explain: `enqueue ${x}: count = N = ${N}, hàng đợi đầy nên không thêm được.` }); return; }
           const rear = (front + count) % N, wrap = front + count >= N, sum = front + count;
-          slots[rear] = { id: i, v: x, st: "swap" }; fresh = i; count++;
+          slots[rear] = { id: i, v: x, st: "swap" }; count++;
           push({ line: 3, linePy: 5, vars: { x, ...vars() }, explain: `enqueue ${x}: rear = (${front} + ${count - 1}) mod ${N} = ${sum} mod ${N} = ${rear}.` + (wrap ? ` Hết ô bên phải nên vòng về ô ${rear}.` : ` Ghi ${x} vào Q[${rear}].`) });
         } else if (!count) {
           push({ line: 5, linePy: 10, vars: vars(), explain: "dequeue: count = 0, hàng đợi rỗng nên không có gì để lấy ra." });
@@ -87,7 +88,7 @@ const ALGORITHMS = {
           push({ line: 6, linePy: 11, vars: { "lấy ra": b.v, ...vars() }, explain: `dequeue: lấy ${b.v} ở Q[${old}], rồi front = (${old} + 1) mod ${N} = ${front}. Không phải dồn phần tử nào.` });
         }
       });
-      at = ops.length; carry = fresh = null; slots.forEach((b) => { if (b) b.st = "idle"; });
+      at = ops.length; carry = null; slots.forEach((b) => { if (b) b.st = "idle"; });
       push({ vars: vars(), explain: "Xong! " + (out.length ? `Thứ tự lấy ra: ${out.map((b) => b.v).join(", ")}. ` : "") + `Hàng đợi còn ${count} phần tử.` });
       return steps;
     }
@@ -128,7 +129,7 @@ const FALLBACK = {
 };
 
 Lesson.mount({
-  id: "hang-doi", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi,
+  id: "hang-doi", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
   parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
   formatInput: (v) => v.map((o) => o.join(" ")).join(", "),
   inputLabel: `Các lệnh enqueue, dequeue (tối đa ${MAX_OPS} lệnh):`,

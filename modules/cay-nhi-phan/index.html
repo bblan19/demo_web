@@ -13,13 +13,14 @@
 <script src="../../engine/player.js"></script>
 <script src="../../engine/render-array.js"></script>
 <script src="../../engine/robot.js"></script>
-<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
 <script src="../../engine/lesson.js"></script>
 <script>
 "use strict";
 /* Bài 6. Cây nhị phân: cây tìm kiếm nhị phân lưu bằng mảng T, nút i có con trái 2i + 1 và con phải 2i + 2.
  * Phần sinh bước của: dựng cây, tìm trên cây, duyệt trước, duyệt giữa, duyệt sau.
- * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
  * Nội dung chữ nằm ở data/modules/cay-nhi-phan.json và data/quiz/cay-nhi-phan.json.
  * Dữ liệu vào: { array, key }; key chỉ dùng khi tìm. line = dòng mã giả, linePy = dòng Python (đếm từ 0). */
 
@@ -51,12 +52,12 @@ function makeRecorder(base) {
 function traverse(array, order) {
   const T = buildTree(array), size = sizeOf(T), out = [], state = {};
   const { print, left, right } = { truoc: { print: 2, left: 3, right: 4 }, giua: { left: 2, print: 3, right: 4 }, sau: { left: 2, right: 3, print: 4 } }[order];
-  let cur = null;
-  const { steps, push } = makeRecorder(() => ({ kind: "cay", size, cur, bot: cur, rowName: "Kết quả", row: out.map((o) => ({ ...o })),
+  let cur = null, bot = 0;                    // bot: nút robot đang đứng
+  const { steps, push } = makeRecorder(() => ({ kind: "cay", mode: "duyet", size, cur, bot, out: out.map((o) => ({ ...o })),
     nodes: T.map((v, i) => ({ id: i, i, v, st: i === cur ? "cmp" : state[i] || "idle" })).filter((x) => x.v !== undefined) }));
   const has = (i) => i < size && T[i] !== undefined;
-  const say = (i, line, explain) => { cur = i; push({ line, linePy: line + 1, vars: { i, "T[i]": T[i], "đã in": out.length }, explain }); };
-  const put = (i) => { out.push({ key: "o" + i, v: T[i], k: out.length, st: "done", fromNode: i }); state[i] = "done"; };
+  const say = (i, line, explain) => { cur = bot = i; push({ line, linePy: line + 1, vars: { i, "T[i]": T[i], "đã in": out.length }, explain }); };
+  const put = (i) => { out.push({ i, v: T[i] }); state[i] = "done"; };
   const name = (i) => `nút ${T[i]}`;
 
   push({ line: 0, linePy: 0, vars: { i: 0 }, explain: `Bắt đầu từ gốc T[0] = ${T[0]}. ` + { truoc: "In nút trước, rồi tới con trái, con phải.", giua: "Đi hết con trái, in nút, rồi tới con phải.", sau: "Đi hết con trái, con phải rồi mới in nút." }[order] });
@@ -90,7 +91,7 @@ const ALGORITHMS = {
     gen({ array }) {
       const T = [], size = sizeOf(buildTree(array)), id = {};
       let cur = null, key = null, taken = 0;
-      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", size, cur, key, crane: true, rowName: "Dãy A", row: array.map((v, k) => ({ key: "v" + k, v, k })).slice(taken),
+      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", mode: "dung", size, cur, key, wait: array.map((v, k) => ({ id: "v" + k, v })).slice(taken),
         nodes: T.map((v, i) => ({ id: id[i], i, v, st: i === cur ? "cmp" : "idle" })).filter((x) => x.v !== undefined) }));
       push({ line: 0, linePy: 8, vars: {}, explain: `Lần lượt lấy ${array.length} số của dãy A chèn vào cây. Cây đang rỗng.` });
       array.forEach((K, k) => {
@@ -100,7 +101,7 @@ const ALGORITHMS = {
           st.cmp++;
           const left = K < T[i], next = left ? 2 * i + 1 : 2 * i + 2;
           cur = i; key = { id: "v" + k, v: K, at: i };
-          push({ line: left ? 3 : 4, linePy: left ? 4 : 6, badge: `${K} ${left ? "<" : ">"} ${T[i]}`, vars: { K, i, "T[i]": T[i] },
+          push({ next, line: left ? 3 : 4, linePy: left ? 4 : 6, badge: `${K} ${left ? "<" : ">"} ${T[i]}`, vars: { K, i, "T[i]": T[i] },
             explain: `K = ${K} ${left ? "<" : ">"} T[${i}] = ${T[i]} nên sang con ${left ? "trái" : "phải"}: i = 2 × ${i} + ${left ? 1 : 2} = ${next}.` });
           i = next;
         }
@@ -119,7 +120,7 @@ const ALGORITHMS = {
     gen({ array, key: K }) {
       const T = buildTree(array), size = sizeOf(T), out = {};
       let cur = null, at = null, found = null;
-      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", size, cur, key: { id: "K", v: K, at },
+      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", mode: "tim", size, cur, key: { id: "K", v: K, at },
         nodes: T.map((v, i) => ({ id: i, i, v, st: i === found ? "swap" : i === cur ? "cmp" : out[i] ? "done" : "idle" })).filter((x) => x.v !== undefined) }));
       const drop = (i) => { if (i < size && T[i] !== undefined) { out[i] = true; drop(2 * i + 1); drop(2 * i + 2); } };
       let i = 0;
@@ -134,7 +135,7 @@ const ALGORITHMS = {
           return steps;
         }
         const left = K < v, next = left ? 2 * i + 1 : 2 * i + 2;
-        push({ line: left ? 3 : 4, linePy: left ? 6 : 8, badge: `${K} ${left ? "<" : ">"} ${v}`, vars: { K, i, "T[i]": v },
+        push({ next, line: left ? 3 : 4, linePy: left ? 6 : 8, badge: `${K} ${left ? "<" : ">"} ${v}`, vars: { K, i, "T[i]": v },
           explain: `K = ${K} ${left ? "<" : ">"} T[${i}] = ${v} nên sang con ${left ? "trái" : "phải"}: i = ${next}, bỏ cây con ${left ? "phải" : "trái"}.` });
         out[i] = true; drop(left ? 2 * i + 2 : 2 * i + 1);
         i = next;
@@ -182,7 +183,7 @@ const FALLBACK = {
 };
 
 Lesson.mount({
-  id: "cay-nhi-phan", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi,
+  id: "cay-nhi-phan", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
   parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
   formatInput: (v, algo) => v.array.join(", ") + (algo.id === "tim" ? ` ; K = ${v.key}` : ""),
   inputLabel: (algo) => (algo.id === "tim" ? "Dãy số ; K = giá trị cần tìm:" : "Dãy số khác nhau (1–10 số, 1–99):"),

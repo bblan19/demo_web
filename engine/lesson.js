@@ -26,7 +26,7 @@
  *     randomInput(rule) {},             // không bắt buộc: sinh dữ liệu ngẫu nhiên
  *     inputLabel: "Dãy số",             // không bắt buộc, có thể là hàm (thuật toán) => chuỗi
  *     inputFits(input, algo) {},        // không bắt buộc: đổi tab mà dữ liệu đang dùng không hợp thì trả về false để về mặc định
- *     render: RenderKhoi,               // không bắt buộc: bộ vẽ riêng (engine/robot-khoi.js cho bài 4 đến 9)
+ *     render: HINH,                     // không bắt buộc: hình vẽ riêng của bài, viết trong ve.js bằng engine/hinh.js
  *     legend: [["cmp", "Đang chạy"]],   // không bắt buộc: chú thích màu riêng, [trạng thái, chữ], hoặc hàm (thuật toán) => danh sách
  *     onCanvasClick(x, y, input) {},    // không bắt buộc: bấm vào hình (x, y từ 0 đến 1) → dữ liệu mới, hoặc null nếu bỏ qua
  *     exampleLabel: "Ví dụ mẫu",        // không bắt buộc: chữ trên nút nạp dữ liệu mặc định
@@ -35,7 +35,7 @@
  *
  * Mỗi bước dùng các trường ở docs/dinh-dang-du-lieu.md; khung đọc thêm linePy (dòng Python đang chạy).
  *
- * Có engine/robot.js thì hình mô phỏng vẽ bằng robot cần cẩu, không có thì vẽ dạng ô (render-array.js).
+ * Có render thì vẽ bằng hình riêng của bài. Không có render thì vẽ bằng cần cẩu nếu trang có nạp engine/robot.js, không nạp thì vẽ dạng ô (render-array.js).
  * Thêm trong cấu hình: found: true  → ô trong done hiện màu xanh ngọc "Tìm thấy" (bài Tìm kiếm).
  *
  * Mỗi thuật toán trong data/modules/<mã-bài>.json có thể có thêm:
@@ -279,7 +279,7 @@ ${global.Khung ? "" : `<header class="topbar">
       const present = document.body.classList.contains("present");
       const R = cfg.render || global.RenderRobot || RenderArray;
       state.anim = R.animate(cv, step, info.animate ? info.prev : null, global.RenderRobot
-        ? { present, found: !!cfg.found, duration: Math.min(1500, info.delay * 0.85) }
+        ? { present, found: !!cfg.found, duration: Math.max(step.ms || 0, Math.min(1500, info.delay * 0.85)) }
         : { present, duration: Math.min(450, info.delay * 0.6) });
 
       $("explain").textContent = step.explain || "";

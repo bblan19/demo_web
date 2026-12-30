@@ -277,5 +277,5 @@
     return { cancel() { if (!stopped) { stopped = true; cancelAnimationFrame(id); finish(); } } };
   }
 
-  global.RenderRobot = { draw, animate, badgeOf, geo, kit: { palette, rrect, seg, lerp, LW, LH } };   // kit: engine/robot-khoi.js dùng chung
+  global.RenderRobot = { draw, animate, badgeOf, geo, kit: { palette, rrect, seg, lerp, LW, LH } };   // kit: engine/hinh.js dùng chung
 })(window);
