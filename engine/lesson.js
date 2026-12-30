@@ -391,7 +391,7 @@ ${global.Khung ? "" : `<header class="topbar">
     $("glossaryTable").innerHTML = `<tr><th>Tiếng Việt</th><th>Tiếng Anh</th><th>Nghĩa ngắn</th></tr>` +
       (terms.length ? terms.map((t) => `<tr><td>${esc(t.vi)}</td><td>${esc(t.en)}</td><td>${esc(t.definition)}</td></tr>`).join("")
         : `<tr><td colspan="3">Chưa có thuật ngữ cho bài này.</td></tr>`);
-    $("btnGlossary").onclick = () => $("glossary").showModal();
+    $("btnGlossary").onclick = () => { $("glossary").showModal(); $("glossary").scrollTop = 0; };   // trình duyệt tự cuộn tới nút Đóng, kéo về đầu bảng
 
     /* ----- Tiện ích ----- */
     function toast(msg) {
