@@ -75,7 +75,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .site-top .icon svg { width: 20px; height: 20px; }
 .site-top .login { min-height: 40px; padding: 8px 15px; border: 0; border-radius: 11px; background: var(--lime); color: #1B2E2C; font-weight: 700; white-space: nowrap; }
 @media (max-width: 900px) { .site-top nav { display: none; } }
-@media (max-width: 560px) { .site-top .link { display: none; } .site-top .logo span { display: none; } }
+@media (max-width: 560px) {
+  .site-top .in { padding: 0 14px; gap: 8px; }
+  .site-top .logo span, .site-top #btnPresent { display: none; }   /* giữ lại nút Tra thuật ngữ */
+  .site-top .link { padding: 9px 6px; font-size: 14px; }
+  .site-top .login { padding: 8px 12px; font-size: 14px; }
+}
 
 /* ===== Chân trang dùng chung ===== */
 .site-foot { background: var(--deep); color: #CFE0DC; padding: 40px 0 20px; font-size: 15px; margin-top: 48px; }
