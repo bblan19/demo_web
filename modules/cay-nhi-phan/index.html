@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 6. Cây nhị phân – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 6. Cây nhị phân: cây tìm kiếm nhị phân lưu bằng mảng T, nút i có con trái 2i + 1 và con phải 2i + 2.
+ * Phần sinh bước của: dựng cây, tìm trên cây, duyệt trước, duyệt giữa, duyệt sau.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Nội dung chữ nằm ở data/modules/cay-nhi-phan.json và data/quiz/cay-nhi-phan.json.
+ * Dữ liệu vào: { array, key }; key chỉ dùng khi tìm. line = dòng mã giả, linePy = dòng Python (đếm từ 0). */
+
+const LEVELS = 4;                             // hình vẽ được tối đa 4 tầng (mảng T có 15 ô)
+
+/* Chèn lần lượt các số vào mảng T; trả về null nếu cây cao quá LEVELS tầng */
+function buildTree(array) {
+  const T = [];
+  for (const v of array) {
+    let i = 0;
+    while (T[i] !== undefined) i = v < T[i] ? 2 * i + 1 : 2 * i + 2;
+    if (i >= Math.pow(2, LEVELS) - 1) return null;
+    T[i] = v;
+  }
+  return T;
+}
+const sizeOf = (T) => Math.pow(2, Math.floor(Math.log2(T.length)) + 1) - 1;    // số ô của mảng T chứa vừa cây
+
+/* Ghi các bước: base() trả về phần hình vẽ hiện tại, o là phần riêng của bước */
+function makeRecorder(base) {
+  const steps = [], st = { cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({ compare: [], swap: [], done: [], vars: {}, line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null }, base(), o));
+  return { steps, st, push };
+}
+
+/* Ba cách duyệt chỉ khác nhau ở chỗ in nút: order là vị trí dòng in trong mã giả.
+   Mã giả: 0 Duyet(i) | 1 nếu rỗng: quay về | 2, 3, 4: in nút, sang trái, sang phải theo thứ tự của từng cách
+   Python: 0 def | 1 if | 2 return | 3, 4, 5 */
+function traverse(array, order) {
+  const T = buildTree(array), size = sizeOf(T), out = [], state = {};
+  const { print, left, right } = { truoc: { print: 2, left: 3, right: 4 }, giua: { left: 2, print: 3, right: 4 }, sau: { left: 2, right: 3, print: 4 } }[order];
+  let cur = null;
+  const { steps, push } = makeRecorder(() => ({ kind: "cay", size, cur, bot: cur, rowName: "Kết quả", row: out.map((o) => ({ ...o })),
+    nodes: T.map((v, i) => ({ id: i, i, v, st: i === cur ? "cmp" : state[i] || "idle" })).filter((x) => x.v !== undefined) }));
+  const has = (i) => i < size && T[i] !== undefined;
+  const say = (i, line, explain) => { cur = i; push({ line, linePy: line + 1, vars: { i, "T[i]": T[i], "đã in": out.length }, explain }); };
+  const put = (i) => { out.push({ key: "o" + i, v: T[i], k: out.length, st: "done", fromNode: i }); state[i] = "done"; };
+  const name = (i) => `nút ${T[i]}`;
+
+  push({ line: 0, linePy: 0, vars: { i: 0 }, explain: `Bắt đầu từ gốc T[0] = ${T[0]}. ` + { truoc: "In nút trước, rồi tới con trái, con phải.", giua: "Đi hết con trái, in nút, rồi tới con phải.", sau: "Đi hết con trái, con phải rồi mới in nút." }[order] });
+  function visit(i) {
+    const l = 2 * i + 1, r = 2 * i + 2;
+    state[i] = "swap";
+    if (order === "truoc") {
+      put(i); say(i, print, `Tới ${name(i)} (i = ${i}): in ${T[i]} ngay.`);
+      if (has(l)) { visit(l); if (has(r)) say(i, right, `Xong cây con trái của ${name(i)}, sang con phải i = ${r}.`); }
+      if (has(r)) visit(r);
+    } else if (order === "giua") {
+      if (has(l)) { say(i, left, `Tới ${name(i)} (i = ${i}): chưa in, sang con trái i = ${l} trước.`); visit(l); }
+      put(i); say(i, print, has(l) ? `Xong cây con trái của ${name(i)} nên in ${T[i]}.` : `Tới ${name(i)} (i = ${i}): không có con trái nên in ${T[i]}.`);
+      if (has(r)) visit(r);
+    } else {
+      if (has(l)) { say(i, left, `Tới ${name(i)} (i = ${i}): chưa in, sang con trái i = ${l} trước.`); visit(l); }
+      if (has(r)) { say(i, right, has(l) ? `Xong cây con trái của ${name(i)}, sang con phải i = ${r}.` : `Tới ${name(i)} (i = ${i}): không có con trái, sang con phải i = ${r}.`); visit(r); }
+      put(i); say(i, print, has(l) || has(r) ? `Các cây con của ${name(i)} đã xong nên in ${T[i]}.` : `Tới ${name(i)} (i = ${i}): không có con nào nên in ${T[i]}.`);
+    }
+  }
+  visit(0);
+  cur = null;
+  push({ vars: { "đã in": out.length }, explain: `Xong! Kết quả: ${out.map((o) => o.v).join(", ")}.` + (order === "giua" ? " Duyệt giữa cây tìm kiếm luôn cho dãy tăng dần." : "") });
+  return steps;
+}
+
+const ALGORITHMS = {
+  /* Mã giả: 0 với mỗi K | 1 i ← 0 | 2 trong khi T[i] khác rỗng | 3 trái | 4 phải | 5 T[i] ← K
+     Python: 0 def Chen | 1 i = 0 | 2 while | 3 if | 4 trái | 5 else | 6 phải | 7 T[i] = K | 8 T rỗng | 9 for | 10 Chen */
+  dung: {
+    gen({ array }) {
+      const T = [], size = sizeOf(buildTree(array)), id = {};
+      let cur = null, key = null, taken = 0;
+      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", size, cur, key, crane: true, rowName: "Dãy A", row: array.map((v, k) => ({ key: "v" + k, v, k })).slice(taken),
+        nodes: T.map((v, i) => ({ id: id[i], i, v, st: i === cur ? "cmp" : "idle" })).filter((x) => x.v !== undefined) }));
+      push({ line: 0, linePy: 8, vars: {}, explain: `Lần lượt lấy ${array.length} số của dãy A chèn vào cây. Cây đang rỗng.` });
+      array.forEach((K, k) => {
+        let i = 0;
+        taken = k + 1;
+        while (T[i] !== undefined) {
+          st.cmp++;
+          const left = K < T[i], next = left ? 2 * i + 1 : 2 * i + 2;
+          cur = i; key = { id: "v" + k, v: K, at: i };
+          push({ line: left ? 3 : 4, linePy: left ? 4 : 6, badge: `${K} ${left ? "<" : ">"} ${T[i]}`, vars: { K, i, "T[i]": T[i] },
+            explain: `K = ${K} ${left ? "<" : ">"} T[${i}] = ${T[i]} nên sang con ${left ? "trái" : "phải"}: i = 2 × ${i} + ${left ? 1 : 2} = ${next}.` });
+          i = next;
+        }
+        T[i] = K; id[i] = k; cur = i; key = null;
+        push({ line: 5, linePy: 7, placed: k, vars: { K, i }, explain: i ? `T[${i}] đang rỗng nên đặt K = ${K} vào T[${i}].` : `Cây rỗng nên K = ${K} thành nút gốc, lưu ở T[0].` });
+      });
+      cur = null;
+      push({ vars: { "số nút": array.length }, explain: `Xong! Cây có ${array.length} nút, cần ${st.cmp} phép so sánh để dựng.` });
+      return steps;
+    }
+  },
+
+  /* Mã giả: 0 i ← 0 | 1 trong khi | 2 nếu T[i] = K | 3 trái | 4 phải | 5 trả về −1
+     Python: 0 def | 1 i = 0 | 2 while | 3 if = | 4 return i | 5 if < | 6 trái | 7 else | 8 phải | 9 return -1 */
+  tim: {
+    gen({ array, key: K }) {
+      const T = buildTree(array), size = sizeOf(T), out = {};
+      let cur = null, at = null, found = null;
+      const { steps, st, push } = makeRecorder(() => ({ kind: "cay", size, cur, key: { id: "K", v: K, at },
+        nodes: T.map((v, i) => ({ id: i, i, v, st: i === found ? "swap" : i === cur ? "cmp" : out[i] ? "done" : "idle" })).filter((x) => x.v !== undefined) }));
+      const drop = (i) => { if (i < size && T[i] !== undefined) { out[i] = true; drop(2 * i + 1); drop(2 * i + 2); } };
+      let i = 0;
+      at = 0;
+      push({ line: 0, linePy: 1, vars: { K, i }, explain: `Tìm K = ${K}, bắt đầu từ gốc T[0] = ${T[0]}.` });
+      while (i < size && T[i] !== undefined) {
+        st.cmp++; cur = at = i;
+        const v = T[i];
+        if (v === K) {
+          found = i;
+          push({ line: 2, linePy: 4, badge: `${K} = ${v}`, vars: { K, i, "T[i]": v }, explain: `Xong! T[${i}] = ${K}: tìm thấy sau ${st.cmp} phép so sánh.` });
+          return steps;
+        }
+        const left = K < v, next = left ? 2 * i + 1 : 2 * i + 2;
+        push({ line: left ? 3 : 4, linePy: left ? 6 : 8, badge: `${K} ${left ? "<" : ">"} ${v}`, vars: { K, i, "T[i]": v },
+          explain: `K = ${K} ${left ? "<" : ">"} T[${i}] = ${v} nên sang con ${left ? "trái" : "phải"}: i = ${next}, bỏ cây con ${left ? "phải" : "trái"}.` });
+        out[i] = true; drop(left ? 2 * i + 2 : 2 * i + 1);
+        i = next;
+      }
+      cur = i < size ? i : null; if (i < size) at = i;
+      push({ line: 5, linePy: 9, vars: { K, i }, explain: `Xong! T[${i}] ${i < size ? "rỗng" : "nằm ngoài mảng"} nên không có K = ${K} trong cây, sau ${st.cmp} phép so sánh.` });
+      return steps;
+    }
+  },
+  "duyet-truoc": { gen: ({ array }) => traverse(array, "truoc") },
+  "duyet-giua": { gen: ({ array }) => traverse(array, "giua") },
+  "duyet-sau": { gen: ({ array }) => traverse(array, "sau") }
+};
+
+/* ----- Ô nhập: dãy số khác nhau; riêng thuật toán tìm có thêm "; K = ..." ----- */
+function parseInput(text, rule, algo) {
+  const parts = String(text).split(/[;|]/), array = Lesson.defaultParse(parts[0], rule);
+  if (typeof array === "string") return array;
+  if (new Set(array).size !== array.length) return "Các số trong dãy phải khác nhau.";
+  if (!buildTree(array)) return `Dãy này làm cây cao hơn ${LEVELS} tầng, hình không vẽ đủ. Hãy đổi thứ tự hoặc bớt số.`;
+  if (algo.id !== "tim") return { array, key: array[array.length - 1] };
+  const kText = (parts[1] || "").replace(/^\s*K\s*[=:]?\s*/i, "").trim(), key = Number(kText);
+  if (parts.length !== 2 || kText === "" || !Number.isInteger(key) || key < rule.minValue || key > rule.maxValue) return "Nhập dạng: dãy số ; K = giá trị cần tìm, ví dụ 50, 30, 70 ; K = 30.";
+  return { array, key };
+}
+function randomInput() {
+  for (;;) {
+    const set = new Set(), n = 6 + Math.floor(Math.random() * 4);
+    set.add(35 + Math.floor(Math.random() * 30));            // gốc ở khoảng giữa để cây không quá lệch
+    while (set.size < n) set.add(1 + Math.floor(Math.random() * 99));
+    const array = [...set];
+    if (buildTree(array)) return { array, key: Math.random() < .75 ? array[1 + Math.floor(Math.random() * (n - 1))] : 1 + Math.floor(Math.random() * 99) };
+  }
+}
+
+const FALLBACK = {
+  glossary: [
+    { id: "cay-nhi-phan", vi: "Cây nhị phân", en: "Binary tree", definition: "Cấu trúc gồm các nút, mỗi nút có tối đa hai con: con trái và con phải." },
+    { id: "nut-goc", vi: "Nút gốc", en: "Root", definition: "Nút trên cùng của cây, không có nút cha; lưu ở T[0]." },
+    { id: "nut-la", vi: "Nút lá", en: "Leaf", definition: "Nút không có con nào." },
+    { id: "cay-tim-kiem", vi: "Cây tìm kiếm nhị phân", en: "Binary search tree", definition: "Cây mà mọi số bên trái nhỏ hơn nút, mọi số bên phải lớn hơn nút." },
+    { id: "duyet-cay", vi: "Duyệt cây", en: "Tree traversal", definition: "Đi qua tất cả các nút của cây, mỗi nút xử lí đúng một lần." },
+    { id: "chi-so", vi: "Chỉ số", en: "Index", definition: "Vị trí của phần tử trong mảng, bắt đầu từ 0." }
+  ]
+};
+
+Lesson.mount({
+  id: "cay-nhi-phan", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi,
+  parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
+  formatInput: (v, algo) => v.array.join(", ") + (algo.id === "tim" ? ` ; K = ${v.key}` : ""),
+  inputLabel: (algo) => (algo.id === "tim" ? "Dãy số ; K = giá trị cần tìm:" : "Dãy số khác nhau (1–10 số, 1–99):"),
+  legend: (algo) => (algo.id === "dung" ? [["idle", "Nút của cây"], ["cmp", "Đang xét"], ["swap", "Số K đang chèn"]]
+    : algo.id === "tim" ? [["idle", "Chưa xét"], ["cmp", "Đang so sánh"], ["swap", "Số K, nút tìm thấy"], ["done", "Đã loại"]]
+    : [["idle", "Chưa tới"], ["cmp", "Đang đứng"], ["swap", "Đã ghé, chưa in"], ["done", "Đã in"]])
+});
+</script>
+</body>
+</html>

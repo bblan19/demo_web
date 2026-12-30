@@ -18,6 +18,8 @@
   --st-cmp: #FFE7B0;   --st-cmp-b: #F29F05;    /* đang xét / so sánh: vàng cam */
   --st-swap: #CDEFE9;  --st-swap-b: #21A691;   /* đổi chỗ / cập nhật / tìm thấy: xanh ngọc */
   --st-done: #E6E6E4;  --st-done-b: #8E8E8C;   /* đã cố định: xám nhạt */
+  --st-way: #DDF6BF;   --st-way-b: #6DB91F;    /* đường đi tìm được: xanh chanh */
+  --st-wall: #3D5A57;                         /* tường mê cung */
   --code-hl: rgba(135, 223, 44, .18);
   --radius: 14px;
   --font: "Be Vietnam Pro", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
@@ -31,6 +33,8 @@
   --st-cmp: #4D3B0E;  --st-cmp-b: #F2A93B;
   --st-swap: #164A43; --st-swap-b: #3CCBB3;
   --st-done: #2C3332; --st-done-b: #8A9997;
+  --st-way: #2E4A12;  --st-way-b: #87DF2C;
+  --st-wall: #56706C;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -41,6 +45,8 @@
     --st-cmp: #4D3B0E;  --st-cmp-b: #F2A93B;
     --st-swap: #164A43; --st-swap-b: #3CCBB3;
     --st-done: #2C3332; --st-done-b: #8A9997;
+    --st-way: #2E4A12;  --st-way-b: #87DF2C;
+    --st-wall: #56706C;
   }
 }
 
@@ -111,8 +117,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .center { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .lesson-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .lesson-head h1 { font-size: 26px; font-weight: 800; margin: 0; margin-right: auto; }
-.tabs { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 12px; }
-.tabs button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; font-weight: 600; color: var(--quiet); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--soft); padding: 4px; border-radius: 12px; }
+.tabs button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
 .tabs button[aria-selected="true"] { background: var(--teal); color: #fff; }
 
 .stage { padding: 10px 12px 12px; }
@@ -150,6 +156,8 @@ details.more summary { cursor: pointer; color: var(--quiet); font-size: 14px; fo
 .vars td:last-child { text-align: right; font-weight: 600; font-family: var(--mono); }
 .collapse-btn { float: right; background: none; border: 0; color: var(--quiet); font-size: 12px; }
 .collapsed > :not(h2):not(.code-head) { display: none; }
+
+code.nb { white-space: nowrap; }              /* đoạn code ngắn trong câu chữ: không ngắt giữa chừng */
 
 /* Khung code: nền tối dịu, 2 tab Mã giả (xanh chanh) | Python (xanh ngọc) */
 #codeCard { background: var(--code-bg); border-color: var(--code-line); color: var(--code-ink); padding: 12px 12px 14px; }
@@ -220,7 +228,7 @@ body.present canvas.robot { height: auto; }
 .speed output { min-width: 44px; text-align: center; font: 600 13.5px var(--mono); color: var(--ink); background: var(--soft); border-radius: 8px; padding: 3px 6px; }
 
 /* Dòng code đang chạy, hiện dưới hình khi màn hình hẹp (khung code bị đẩy xuống dưới) */
-.ml { display: none; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--code-bg); color: #fff; font: 13px var(--mono); overflow-x: auto; white-space: pre; }
+.ml { display: none; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--code-bg); color: #fff; font: 13px var(--mono); line-height: 1.35; white-space: pre-wrap; min-height: 52px; }
 .ml b { flex: none; font: 600 11px var(--font); padding: 2px 7px; border-radius: 6px; background: var(--lime); color: #1B2E2C; }
 .ml b.py { background: var(--teal); color: #fff; }
 .ml span { color: #9DB3AF; font-family: var(--font); }

@@ -22,9 +22,14 @@
  *       bubble: { gen(input) { return steps; } }
  *     },
  *     parseInput(text, rule) {},        // không bắt buộc: chuỗi người dùng gõ → dữ liệu, hoặc chuỗi báo lỗi
- *     formatInput(input) {},            // không bắt buộc: dữ liệu → chuỗi hiện trong ô nhập
+ *     formatInput(input, algo) {},      // không bắt buộc: dữ liệu → chuỗi hiện trong ô nhập
  *     randomInput(rule) {},             // không bắt buộc: sinh dữ liệu ngẫu nhiên
- *     inputLabel: "Dãy số",             // không bắt buộc
+ *     inputLabel: "Dãy số",             // không bắt buộc, có thể là hàm (thuật toán) => chuỗi
+ *     inputFits(input, algo) {},        // không bắt buộc: đổi tab mà dữ liệu đang dùng không hợp thì trả về false để về mặc định
+ *     render: RenderKhoi,               // không bắt buộc: bộ vẽ riêng (engine/robot-khoi.js cho bài 4 đến 9)
+ *     legend: [["cmp", "Đang chạy"]],   // không bắt buộc: chú thích màu riêng, [trạng thái, chữ], hoặc hàm (thuật toán) => danh sách
+ *     onCanvasClick(x, y, input) {},    // không bắt buộc: bấm vào hình (x, y từ 0 đến 1) → dữ liệu mới, hoặc null nếu bỏ qua
+ *     exampleLabel: "Ví dụ mẫu",        // không bắt buộc: chữ trên nút nạp dữ liệu mặc định
  *     fallback: { module, quiz, glossary }   // nội dung dự phòng, cùng định dạng với file trong data/
  *   });
  *
@@ -46,12 +51,12 @@
     { id: "mang", title: "Mảng", ready: true },
     { id: "sap-xep", title: "Sắp xếp", ready: true },
     { id: "tim-kiem", title: "Tìm kiếm", ready: true },
-    { id: "de-quy", title: "Đệ quy", ready: false },
-    { id: "chia-de-tri", title: "Chia để trị", ready: false },
-    { id: "cay-nhi-phan", title: "Cây nhị phân", ready: false },
-    { id: "do-thi", title: "Đồ thị & Mê cung", ready: false },
-    { id: "ngan-xep", title: "Ngăn xếp", ready: false },
-    { id: "hang-doi", title: "Hàng đợi", ready: false }
+    { id: "de-quy", title: "Đệ quy", ready: true },
+    { id: "chia-de-tri", title: "Chia để trị", ready: true },
+    { id: "cay-nhi-phan", title: "Cây nhị phân", ready: true },
+    { id: "do-thi", title: "Đồ thị & Mê cung", ready: true },
+    { id: "ngan-xep", title: "Ngăn xếp", ready: true },
+    { id: "hang-doi", title: "Hàng đợi", ready: true }
   ];
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -90,7 +95,7 @@
     return Array.from({ length: n }, () => r.minValue + 1 + Math.floor(Math.random() * (top - r.minValue)));
   }
 
-  function skeleton(mod, current, root) {
+  function skeleton(mod, current, root, exampleLabel) {
     const order = LESSONS.findIndex((l) => l.id === current) + 1;
     const road = LESSONS.map((l, i) => {
       const done = store.get("progress." + l.id) === "done";
@@ -173,7 +178,7 @@ ${global.Khung ? "" : `<header class="topbar">
         <input id="dataInput">
         <button id="btnUse" type="button">Dùng dữ liệu này</button>
         <button id="btnRandom" type="button">Ngẫu nhiên</button>
-        <button id="btnDefault" type="button">Ví dụ SGK</button>
+        <button id="btnDefault" type="button">${esc(exampleLabel || "Ví dụ SGK")}</button>
         <div class="err" id="inputErr" role="alert"></div>
       </div>
       <details class="more">
@@ -229,7 +234,9 @@ ${global.Khung ? "" : `<header class="topbar">
     }
     const quiz = (quizJson && quizJson.questions) || (fb.quiz && fb.quiz.questions) || [];
     let terms = (glossJson && glossJson.terms) || fb.glossary || [];
-    if (glossJson && Array.isArray(mod.glossary)) terms = terms.filter((t) => mod.glossary.includes(t.id));
+    if (glossJson && Array.isArray(mod.glossary)) {      // thuật ngữ nào glossary.json chưa có thì lấy ở phần fallback của trang bài
+      terms = terms.concat((fb.glossary || []).filter((t) => !terms.some((x) => x.id === t.id))).filter((t) => mod.glossary.includes(t.id));
+    }
 
     // Chỉ giữ thuật toán vừa có nội dung trong data vừa có hàm sinh bước trong trang bài
     const algos = (mod.algorithms || []).filter((a) => cfg.algorithms && cfg.algorithms[a.id]);
@@ -239,7 +246,7 @@ ${global.Khung ? "" : `<header class="topbar">
     }
 
     document.title = `Bài ${LESSONS.findIndex((l) => l.id === cfg.id) + 1}. ${mod.title} – Mô phỏng thuật toán Mảng`;
-    app.innerHTML = skeleton(mod, cfg.id, root);
+    app.innerHTML = skeleton(mod, cfg.id, root, cfg.exampleLabel);
     if (global.Khung) {
       Khung.mount({ root, active: "lo-trinh", actions: [
         { id: "btnGlossary", label: "Tra thuật ngữ" },
@@ -263,14 +270,14 @@ ${global.Khung ? "" : `<header class="topbar">
     };
 
     const defaultFor = (a) => (a.defaultInput !== undefined ? a.defaultInput : mod.defaultInput);
-    $("inputLabel").textContent = cfg.inputLabel ||
+    const inputLabel = (a) => (typeof cfg.inputLabel === "function" ? cfg.inputLabel(a) : cfg.inputLabel) ||
       `Dãy số (${rule.minLength || 2}–${rule.maxLength || 10} số, ${rule.minValue == null ? 0 : rule.minValue}–${rule.maxValue == null ? 99 : rule.maxValue}):`;
 
     /* ----- Vẽ một bước ----- */
     function render(step, info) {
       if (state.anim) state.anim.cancel();
       const present = document.body.classList.contains("present");
-      const R = global.RenderRobot || RenderArray;
+      const R = cfg.render || global.RenderRobot || RenderArray;
       state.anim = R.animate(cv, step, info.animate ? info.prev : null, global.RenderRobot
         ? { present, found: !!cfg.found, duration: Math.min(1500, info.delay * 0.85) }
         : { present, duration: Math.min(450, info.delay * 0.6) });
@@ -334,14 +341,18 @@ ${global.Khung ? "" : `<header class="topbar">
     $("algoTabs").querySelectorAll("button").forEach((b) => b.onclick = () => {
       $("algoTabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       const a = algos.find((x) => x.id === b.dataset.algo);
+      if (state.custom && cfg.inputFits && !cfg.inputFits(state.input, a)) state.custom = false;
+      $("inputErr").textContent = "";
       load(a, state.custom ? state.input : defaultFor(a));
     });
 
     function load(algo, input) {
       state.algo = algo;
       state.input = input;
-      $("dataInput").value = format(input);
+      $("inputLabel").textContent = inputLabel(algo);
+      $("dataInput").value = format(input, algo);
       $("bigO").textContent = algo.complexity || "Chưa có nội dung.";
+      showLegend();
       showCode();
       renderQuiz();
       showTheory();
@@ -368,6 +379,17 @@ ${global.Khung ? "" : `<header class="topbar">
       state.custom = false;
       load(state.algo, defaultFor(state.algo));
     };
+
+    if (cfg.onCanvasClick) {
+      cv.style.cursor = "pointer";
+      cv.addEventListener("click", (e) => {
+        const b = cv.getBoundingClientRect(), next = cfg.onCanvasClick((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, state.input);
+        if (!next) return;
+        $("inputErr").textContent = "";
+        state.custom = true;
+        load(state.algo, next);
+      });
+    }
 
     /* ----- Câu hỏi củng cố ----- */
     function renderQuiz() {
@@ -416,13 +438,13 @@ ${global.Khung ? "" : `<header class="topbar">
       b.textContent = card.classList.contains("collapsed") ? "Mở" : "Thu gọn";
     });
     /* ----- Chú thích màu và ô số tốc độ ----- */
-    const legendItems = [
-      ["idle", "Chưa xét"], ["cmp", "Đang so sánh"], ["swap", "Đổi chỗ / ghi"],
-      cfg.found ? ["swap", "Tìm thấy"] : ["done", "Đã cố định (dấu ✓)"]
-    ];
-    if (cfg.found) legendItems.splice(2, 1);
-    $("legend").innerHTML = legendItems.map(([k, t]) => `<span><i class="sw" style="background:var(--st-${k});border-color:var(--st-${k}-b)"></i>${t}</span>`).join("") +
-      (cfg.found ? `<span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b);opacity:.35"></i>Đã loại</span>` : "");
+    function showLegend() {
+      const own = typeof cfg.legend === "function" ? cfg.legend(state.algo) : cfg.legend;
+      const items = own || (cfg.found ? [["idle", "Chưa xét"], ["cmp", "Đang so sánh"], ["swap", "Tìm thấy"]]
+        : [["idle", "Chưa xét"], ["cmp", "Đang so sánh"], ["swap", "Đổi chỗ / ghi"], ["done", "Đã cố định (dấu ✓)"]]);
+      $("legend").innerHTML = items.map(([k, t]) => `<span><i class="sw" style="background:var(--st-${k});border-color:var(--st-${k}-b)"></i>${esc(t)}</span>`).join("") +
+        (cfg.found ? `<span><i class="sw" style="background:var(--st-idle);border-color:var(--st-idle-b);opacity:.35"></i>Đã loại</span>` : "");
+    }
     const DEL = (global.Player && Player.DELAYS) || [1600, 1100, 700, 400, 180];
     const showSpeed = () => {
       const d = DEL[Math.max(1, Math.min(DEL.length, Number($("speed").value))) - 1];
@@ -432,7 +454,7 @@ ${global.Khung ? "" : `<header class="topbar">
     showSpeed();
 
     /* ----- Khung Lý thuyết ----- */
-    const fmt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+    const fmt = (t) => esc(t).replace(/`([^`]+)`/g, (m, c) => `<code${c.length <= 16 ? ' class="nb"' : ""}>${c}</code>`);
     function showTheory() {
       const th = state.algo.theory, box = $("theory");
       if (!th) { box.hidden = true; return; }
@@ -460,7 +482,7 @@ ${global.Khung ? "" : `<header class="topbar">
       $("fname").textContent = pr.fn + ".py";
       const passed = store.get(`practice.${cfg.id}.${state.algo.id}`) === "done";
       $("task").innerHTML = `<p>${fmt(pr.task || "")}</p>` + (pr.example ? `<p>Ví dụ: <code>${esc(pr.example)}</code></p>` : "") +
-        `<p class="note">${(pr.forbid || []).length ? `Không dùng ${pr.forbid.map((x) => `<code>${esc(x.replace("(", "()"))}</code>`).join(", ")} có sẵn. ` : ""}<b>Chạy thử</b> in kết quả với ví dụ; <b>Nộp bài</b> chấm với ${(pr.tests || []).length} bộ dữ liệu.</p>` +
+        `<p class="note">${(pr.forbid || []).length ? `Không dùng ${pr.forbid.map((x) => `<code>${esc(x.trim().replace("(", "()"))}</code>`).join(", ")}. ` : ""}<b>Chạy thử</b> in kết quả với ví dụ; <b>Nộp bài</b> chấm với ${(pr.tests || []).length} bộ dữ liệu.</p>` +
         (passed ? `<p><span class="pill ok">Đã nộp đạt ✓</span></p>` : "");
       $("taskHint").innerHTML = "";
       $("src").value = store.get(codeKey()) || starterOf(pr);
@@ -536,16 +558,16 @@ onmessage = async (e) => {
         w.postMessage(msg);
       });
     }
-    const show = (x) => (Array.isArray(x) ? "[" + x.map(show).join(", ") + "]" : x === null ? "None" : String(x));
+    const show = (x) => (Array.isArray(x) ? "[" + x.map(show).join(", ") + "]" : x == null ? "None" : x === true ? "True" : x === false ? "False" : typeof x === "string" ? `"${x}"` : String(x));
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     async function grade(mode) {
       if (busy) return;
-      const pr = state.algo.practice, code = $("src").value;
+      const pr = state.algo.practice, code = $("src").value, bare = code.replace(/#.*/g, "");   // bare: bỏ chú thích khi tìm đoạn code bị cấm
       /* "max(" chỉ tính khi là lời gọi hàm riêng, không tính khi nằm trong tên khác như tim_max( */
       const used = (f) => /^[A-Za-z_]/.test(f)
-        ? new RegExp("(^|[^\\w.])" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(code) : code.includes(f);
+        ? new RegExp("(^|[^\\w.])" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(bare) : bare.includes(f);
       if (mode === "test" && (pr.forbid || []).some(used)) {
-        $("out").innerHTML = `<span class="fail">Bài này cần tự viết thuật toán, không dùng ${pr.forbid.map(esc).join(", ")}.</span>`; return;
+        $("out").innerHTML = `<span class="fail">Bài này cần tự viết thuật toán, không dùng ${pr.forbid.map((x) => esc(x.trim())).join(", ")}.</span>`; return;
       }
       busy = true;
       $("out").textContent = wkP ? (mode === "run" ? "Đang chạy…" : "Đang chấm…") : "Đang tải Python (lần đầu khoảng 5–15 giây)…";

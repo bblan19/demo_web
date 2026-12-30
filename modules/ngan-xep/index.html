@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 8. Ngăn xếp – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 8. Ngăn xếp: phần sinh bước của push, pop trên mảng S và bài kiểm tra dấu ngoặc.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Nội dung chữ nằm ở data/modules/ngan-xep.json và data/quiz/ngan-xep.json.
+ * Dữ liệu vào: danh sách lệnh [["push", 5], ["pop"]], hoặc { text } là chuỗi dấu ngoặc.
+ * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). */
+
+const MAX_OPS = 10, MAX_SIZE = 6;
+const OPEN = "([{", PAIR = { ")": "(", "]": "[", "}": "{" };
+
+/* Ghi các bước: base() trả về phần hình vẽ hiện tại, o là phần riêng của bước */
+function makeRecorder(base) {
+  const steps = [], st = { cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({ compare: [], swap: [], done: [], vars: {}, line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null }, base(), o));
+  return { steps, st, push };
+}
+
+const ALGORITHMS = {
+  /* Mã giả: 0 push | 1 S[top+1] ← x | 2 pop | 3 nếu rỗng | 4 lấy S[top]
+     Python: 0 S = [] | 1 def push | 2 append | 3 def pop | 4 if | 5 return None | 6 return S.pop() */
+  "push-pop": {
+    gen(ops) {
+      const S = [], out = [];
+      let at = -1, carry = null;
+      const { steps, push } = makeRecorder(() => ({ kind: "ngan-xep", perRow: 3, stack: S.map((b) => ({ ...b })), out: out.map((b) => ({ ...b })), carry,
+        chips: ops.map((o, i) => ({ label: o.join(" "), st: i === at ? "cmp" : i < at ? "done" : "idle" })) }));
+      const vars = () => ({ top: S.length - 1, S: `[${S.map((b) => b.v).join(", ")}]` });
+      push({ linePy: 0, vars: vars(), explain: "Ngăn xếp S đang rỗng, top = −1. Lần lượt thực hiện các lệnh bên phải." });
+      ops.forEach(([op, x], i) => {
+        at = i; carry = null; S.forEach((b) => { b.st = "idle"; });
+        if (op === "push") {
+          S.push({ id: i, v: x, st: "swap" });
+          push({ line: 1, linePy: 2, vars: { x, ...vars() }, explain: `push ${x}: đặt ${x} lên đỉnh, vào S[${S.length - 1}]. Bây giờ top = ${S.length - 1}.` });
+        } else if (!S.length) {
+          push({ line: 3, linePy: 5, vars: vars(), explain: "pop: ngăn xếp đang rỗng, không có gì để lấy ra." });
+        } else {
+          const b = S.pop();
+          out.push(b); carry = b.id;
+          push({ line: 4, linePy: 6, vars: { "lấy ra": b.v, ...vars() }, explain: `pop: lấy ${b.v} ở đỉnh S[${S.length}] ra trước, dù ` + (S.length ? `${S[0].v} vào sớm hơn.` : "trong S chỉ có một phần tử.") });
+        }
+      });
+      at = ops.length; carry = null; S.forEach((b) => { b.st = "idle"; });
+      push({ vars: vars(), explain: `Xong! ` + (out.length ? `Thứ tự lấy ra: ${out.map((b) => b.v).join(", ")}. Vào sau thì ra trước.` : "Chưa có phần tử nào được lấy ra.") });
+      return steps;
+    }
+  },
+
+  /* Mã giả: 0 S rỗng | 1 với mỗi c | 2 nếu c mở | 3 ngược lại, S rỗng: sai | 4 lấy đỉnh, không khớp: sai | 5 đúng nếu S rỗng
+     Python: 0 def | 1 S | 2 cap | 3 for | 4 if | 5 append | 6 elif | 7 return False | 8 return len(S) == 0 */
+  "dau-ngoac": {
+    gen({ text }) {
+      const S = [], chars = [...text];
+      let at = -1;
+      const { steps, st, push } = makeRecorder(() => ({ kind: "ngan-xep", perRow: 6, stack: S.map((b) => ({ ...b })), chips: chars.map((c, i) => ({ label: c, st: i === at ? "cmp" : i < at ? "done" : "idle" })) }));
+      const vars = (c) => ({ ...(c ? { c } : {}), "số ngoặc trong S": S.length });
+      push({ line: 0, linePy: 1, vars: vars(), explain: `Kiểm tra chuỗi ${text}. Đọc từng dấu ngoặc từ trái sang phải.` });
+      for (let i = 0; i < chars.length; i++) {
+        const c = chars[i];
+        at = i; S.forEach((b) => { b.st = "idle"; });
+        if (OPEN.includes(c)) {
+          S.push({ id: i, v: c, st: "swap" });
+          push({ line: 2, linePy: 5, vars: vars(c), explain: `Gặp ngoặc mở ${c}: push vào S, chờ ngoặc đóng tương ứng.` });
+          continue;
+        }
+        if (!S.length) { push({ line: 3, linePy: 7, vars: vars(c), explain: `Xong! Gặp ngoặc đóng ${c} mà S rỗng, không có ngoặc mở: chuỗi sai.` }); return steps; }
+        const top = S[S.length - 1], ok = PAIR[c] === top.v;
+        st.cmp++; top.st = "cmp";
+        push({ line: 4, linePy: 6, badge: `${top.v} ${c}  ${ok ? "khớp" : "không khớp"}`, vars: { đỉnh: top.v, ...vars(c) }, explain: `Gặp ngoặc đóng ${c}: so với đỉnh S là ${top.v}, ` + (ok ? "hai dấu khớp nhau." : "không khớp.") });
+        S.pop();
+        if (!ok) { push({ line: 4, linePy: 7, vars: vars(c), explain: `Xong! ${top.v} không đi với ${c}: chuỗi sai.` }); return steps; }
+        push({ line: 4, linePy: 6, vars: vars(c), explain: `Lấy ${top.v} ra khỏi S. Cặp ${top.v}${c} đã xong.` });
+      }
+      at = chars.length; S.forEach((b) => { b.st = "cmp"; });
+      push({ line: 5, linePy: 8, vars: vars(), explain: S.length ? `Xong! Hết chuỗi mà S còn ${S.length} ngoặc mở chưa đóng: chuỗi sai.` : "Xong! Hết chuỗi và S rỗng: các dấu ngoặc đúng." });
+      return steps;
+    }
+  }
+};
+
+/* ----- Ô nhập: danh sách lệnh, cách nhau bằng dấu phẩy ----- */
+function parseInput(text, rule, algo) {
+  if (algo.id === "dau-ngoac") {
+    const s = String(text).replace(/\s/g, "");
+    if (!/^[()[\]{}]{1,12}$/.test(s)) return "Nhập từ 1 đến 12 dấu ngoặc, chỉ dùng ( ) [ ] { }.";
+    let deep = 0;
+    for (const c of s) { deep += OPEN.includes(c) ? 1 : -1; if (deep > MAX_SIZE) return `Hình chỉ chứa được ${MAX_SIZE} ngoặc mở cùng lúc.`; }
+    return { text: s };
+  }
+  const hint = "Nhập các lệnh cách nhau bằng dấu phẩy, ví dụ push 5, push 3, pop.", list = String(text).split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+  if (!list.length || list.length > MAX_OPS) return `Cần từ 1 đến ${MAX_OPS} lệnh. ` + hint;
+  const ops = [];
+  let size = 0;
+  for (const x of list) {
+    const m = x.match(/^(?:push\s*\(?\s*(\d{1,2})\s*\)?|pop\s*(?:\(\s*\))?)$/i);
+    if (!m) return `Không hiểu lệnh "${x}". ` + hint;
+    if (m[1] !== undefined) { ops.push(["push", Number(m[1])]); size++; } else { ops.push(["pop"]); size = Math.max(0, size - 1); }
+    if (size > MAX_SIZE) return `Hình chỉ chứa được ${MAX_SIZE} phần tử cùng lúc, hãy thêm lệnh pop.`;
+  }
+  return ops;
+}
+function randomInput(rule, algo) {
+  if (algo.id === "dau-ngoac") {
+    let s = "", open = [];
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n || open.length;) {
+      if (k < n && (!open.length || Math.random() < .6)) { const c = OPEN[Math.floor(Math.random() * 3)]; s += c; open.push(c); k++; }
+      else s += Object.keys(PAIR).find((x) => PAIR[x] === open[open.length - 1]), open.pop();
+    }
+    if (Math.random() < .4) { const i = Math.floor(Math.random() * s.length); s = s.slice(0, i) + "()[]{}"[Math.floor(Math.random() * 6)] + s.slice(i + 1); }   // đôi khi làm sai một dấu
+    return { text: s };
+  }
+  const ops = [];
+  let size = 0;
+  while (ops.length < 9) {
+    if (size < 2 || (size < 5 && Math.random() < .55)) { ops.push(["push", 1 + Math.floor(Math.random() * 30)]); size++; } else { ops.push(["pop"]); size--; }
+  }
+  return ops;
+}
+
+const FALLBACK = {
+  glossary: [
+    { id: "ngan-xep", vi: "Ngăn xếp", en: "Stack", definition: "Cấu trúc chỉ thêm và lấy phần tử ở một đầu gọi là đỉnh; vào sau thì ra trước." },
+    { id: "lifo", vi: "Vào sau ra trước", en: "LIFO", definition: "Phần tử được thêm sau cùng sẽ được lấy ra đầu tiên." },
+    { id: "dinh-ngan-xep", vi: "Đỉnh ngăn xếp", en: "Top", definition: "Vị trí của phần tử được thêm gần nhất." },
+    { id: "push", vi: "Thêm vào ngăn xếp", en: "Push", definition: "Đặt một phần tử lên đỉnh ngăn xếp." },
+    { id: "pop", vi: "Lấy khỏi ngăn xếp", en: "Pop", definition: "Lấy phần tử ở đỉnh ra khỏi ngăn xếp." }
+  ]
+};
+
+Lesson.mount({
+  id: "ngan-xep", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi,
+  parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
+  formatInput: (v) => (v.text ? v.text : v.map((o) => o.join(" ")).join(", ")),
+  inputFits: (v, algo) => !!v.text === (algo.id === "dau-ngoac"),
+  inputLabel: (algo) => (algo.id === "dau-ngoac" ? "Chuỗi dấu ngoặc (tối đa 12 dấu):" : `Các lệnh push, pop (tối đa ${MAX_OPS} lệnh):`),
+  legend: (algo) => (algo.id === "dau-ngoac" ? [["idle", "Đang chờ"], ["cmp", "Đang xét"], ["swap", "Vừa push"], ["done", "Đã đọc"]]
+    : [["idle", "Trong ngăn xếp"], ["cmp", "Lệnh đang chạy"], ["swap", "Vừa push hoặc pop"], ["done", "Đã xong, đã lấy ra"]])
+});
+</script>
+</body>
+</html>

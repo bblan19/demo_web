@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 5. Chia để trị – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/robot-khoi.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 5. Chia để trị: phần sinh bước của sắp xếp trộn (Merge Sort).
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ do engine/robot-khoi.js lo.
+ * Nội dung chữ nằm ở data/modules/chia-de-tri.json và data/quiz/chia-de-tri.json.
+ * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). */
+
+/* Ghi các bước: base() trả về phần hình vẽ hiện tại, o là phần riêng của bước */
+function makeRecorder(base) {
+  const steps = [], st = { cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({ compare: [], swap: [], done: [], vars: {}, line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null }, base(), o));
+  return { steps, st, push };
+}
+
+const ALGORITHMS = {
+  /* Mã giả: 0 MergeSort(A) | 1 nếu A có ≤ 1 phần tử | 2 chia L, R | 3 sắp L, sắp R | 4 trong khi | 5 lấy L[i] | 6 lấy R[j] | 7 phần còn lại | 8 trả về B
+     Python: 0 def | 1 if | 2 return A | 3 mid | 4 L | 5 R | 6 B | 7 i = j = 0 | 8 while | 9 if | 10 lấy L[i] | 11 else | 12 lấy R[j] | 13 return */
+  merge: {
+    gen(input) {
+      const n = input.length, cells = input.map((v, id) => ({ id, v, l: 0, r: n, d: 0, k: id, st: "idle" })), segs = [{ l: 0, r: n, d: 0 }];
+      const { steps, st, push } = makeRecorder(() => ({ kind: "tron", n, depth: Math.ceil(Math.log2(n)), carry: null, segs: segs.map((s) => ({ ...s })), cells: cells.map((c) => ({ ...c })) }));
+      const show = (list) => "[" + list.map((c) => c.v).join(", ") + "]";
+      const put = (c, s, k) => { c.l = s.l; c.r = s.r; c.d = s.d; c.k = k; };
+      push({ line: 0, linePy: 0, vars: { A: show(cells) }, explain: `Sắp xếp dãy ${n} phần tử: chia đôi tới khi còn 1 phần tử, rồi trộn dần lên.` });
+
+      function sort(s, list) {
+        if (list.length === 1) {
+          list[0].st = "done";
+          push({ line: 1, linePy: 2, vars: { A: show(list) }, explain: `Đoạn [${list[0].v}] chỉ có 1 phần tử nên đã có thứ tự.` });
+          return list;
+        }
+        const mid = list.length >> 1, ls = { l: s.l, r: s.l + mid, d: s.d + 1 }, rs = { l: s.l + mid, r: s.r, d: s.d + 1 };
+        const all = show(list);
+        let L = list.slice(0, mid), R = list.slice(mid);
+        segs.push(ls, rs);
+        L.forEach((c, k) => put(c, ls, k)); R.forEach((c, k) => put(c, rs, k));
+        push({ line: 2, linePy: 3, vars: { A: all, mid, L: show(L), R: show(R) }, explain: `Chia ${all} tại mid = ${mid} thành ${show(L)} và ${show(R)}.` });
+        L = sort(ls, L); R = sort(rs, R);
+
+        const B = [];
+        let i = 0, j = 0;
+        const vars = () => ({ L: show(L), R: show(R), B: show(B), i, j });
+        while (i < L.length && j < R.length) {
+          const a = L[i], b = R[j], left = a.v <= b.v, c = left ? a : b;
+          st.cmp++;
+          a.st = b.st = "cmp";
+          push({ compare: [a.id, b.id], badge: `${a.v} ${a.v < b.v ? "<" : a.v > b.v ? ">" : "="} ${b.v}`, line: left ? 5 : 6, linePy: 9, vars: vars(),
+            explain: `So sánh L[${i}] = ${a.v} và R[${j}] = ${b.v}: ${left ? `${a.v} ≤ ${b.v} nên lấy ${a.v}` : `${a.v} > ${b.v} nên lấy ${b.v}`}.` });
+          a.st = b.st = "done"; c.st = "swap"; st.sw++;
+          put(c, s, B.length); B.push(c);
+          if (left) i++; else j++;
+          push({ carry: c.id, hand: left ? 0 : 1, line: left ? 5 : 6, linePy: left ? 10 : 12, vars: vars(), explain: `Đưa ${c.v} vào B, được B = ${show(B)}.` });
+          c.st = "done";
+        }
+        const rest = L.slice(i).concat(R.slice(j)), side = i < L.length ? "L" : "R";
+        rest.forEach((c) => { put(c, s, B.length); B.push(c); c.st = "swap"; st.sw++; });
+        segs.splice(segs.indexOf(ls), 1); segs.splice(segs.indexOf(rs), 1);
+        push({ carry: rest.length === 1 ? rest[0].id : null, hand: side === "L" ? 0 : 1, line: 7, linePy: 13, vars: { B: show(B) }, explain: `${side === "L" ? "R" : "L"} đã hết, đưa phần còn lại của ${side} vào B. Trộn xong: ${show(B)}.` });
+        rest.forEach((c) => { c.st = "done"; });
+        return B;
+      }
+      const out = sort(segs[0], cells.slice());
+      push({ line: 8, linePy: 13, vars: { B: show(out) }, explain: `Xong! Dãy đã tăng dần sau ${st.cmp} phép so sánh.` });
+      return steps;
+    }
+  }
+};
+
+const FALLBACK = {
+  glossary: [
+    { id: "chia-de-tri", vi: "Chia để trị", en: "Divide and conquer", definition: "Chia bài toán thành các bài toán con nhỏ hơn, giải từng phần rồi kết hợp kết quả." },
+    { id: "sap-xep-tron", vi: "Sắp xếp trộn", en: "Merge sort", definition: "Chia đôi dãy, sắp xếp từng nửa rồi trộn hai nửa đã sắp." },
+    { id: "tron", vi: "Trộn", en: "Merge", definition: "Ghép hai dãy đã sắp thành một dãy đã sắp." },
+    { id: "de-quy", vi: "Đệ quy", en: "Recursion", definition: "Cách giải bài toán bằng hàm gọi lại chính nó với dữ liệu nhỏ hơn." },
+    { id: "phep-so-sanh", vi: "Phép so sánh", en: "Comparison", definition: "Kiểm tra quan hệ lớn, nhỏ hoặc bằng giữa hai giá trị." }
+  ]
+};
+
+Lesson.mount({
+  id: "chia-de-tri", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: RenderKhoi, exampleLabel: "Ví dụ mẫu",
+  legend: [["idle", "Chưa sắp"], ["cmp", "Đang so sánh"], ["swap", "Vừa đưa vào B"], ["done", "Đoạn đã có thứ tự"]]
+});
+</script>
+</body>
+</html>
