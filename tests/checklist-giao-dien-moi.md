@@ -23,7 +23,7 @@ Thiết bị cần thử: máy tính (Chrome và một trình duyệt khác) và
 | --- | --- | --- | --- | --- |
 | B1 | Mở trang chủ | Dải đầu trang có hình nền, tiêu đề, 2 nút, ô tiến độ; bên phải robot đang tự sắp xếp dãy 5, 3, 9, 7, 2 | | |
 | B2 | Cuộn xuống | Mục Cách học (4 bước) và Lộ trình hiện dần lên | | |
-| B3 | Xem lộ trình | 7 bài nhóm Bắt buộc, 2 bài nhóm Nên có; mỗi thẻ có hình minh hoạ riêng | | |
+| B3 | Xem lộ trình | 3 bài nhóm Cơ bản, 6 bài nhóm Nâng cao, cạnh tên nhóm có dòng chú thích; mỗi thẻ có hình minh hoạ riêng | | |
 | B4 | Bấm thẻ Mảng, Sắp xếp, Tìm kiếm | Mở đúng bài | | |
 | B5 | Bấm thẻ bài "Sắp có" | Không mở đi đâu, thẻ nhạt màu | | |
 | B6 | Học hết một bài (bấm Tới đến bước cuối) rồi quay lại trang chủ | Ô tiến độ tăng, thẻ bài đó ghi "Đã học ✓", nút Học tiếp dẫn tới bài chưa học | | |

@@ -45,6 +45,7 @@
 @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 
 .grp { display: flex; align-items: center; gap: 10px; margin: 28px 0 14px; font-weight: 700; font-size: 18px; }
+.grp small { font-weight: 500; font-size: 14px; color: var(--quiet); }
 .grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .path { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .node { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-decoration: none; transition: transform .2s, border-color .2s, box-shadow .2s; }
@@ -95,9 +96,9 @@
 
 <section class="sec wrap" id="lo-trinh" style="padding-bottom:24px">
   <h2 class="rv">Lộ trình 9 bài</h2>
-  <div class="grp rv">Bắt buộc</div>
+  <div class="grp rv">Cơ bản <small>Theo SGK Tin học</small></div>
   <div class="path" id="pathA"></div>
-  <div class="grp rv">Nên có</div>
+  <div class="grp rv">Nâng cao <small>Theo chuyên đề học tập Tin học</small></div>
   <div class="path" id="pathB"></div>
 </section>
 </main>
@@ -151,7 +152,7 @@ const DESC = {
   "de-quy": "Hàm gọi lại chính nó", "chia-de-tri": "Sắp xếp trộn, sắp xếp nhanh", "cay-nhi-phan": "Cây tìm kiếm nhị phân",
   "do-thi": "BFS, DFS trên mê cung", "ngan-xep": "LIFO: push, pop", "hang-doi": "FIFO: enqueue, dequeue"
 };
-const OPTIONAL = ["ngan-xep", "hang-doi"];
+const BASIC = ["mang", "sap-xep", "tim-kiem"];   // nhóm Cơ bản; các bài còn lại thuộc nhóm Nâng cao
 
 /* ----- Lộ trình: danh sách bài lấy từ engine/lesson.js (Lesson.LESSONS), một nơi duy nhất ----- */
 const LESSONS = Lesson.LESSONS;
@@ -163,8 +164,8 @@ function card(l, i) {
     `<div class="art"><span class="no">${String(i + 1).padStart(2, "0")}</span><svg viewBox="0 0 150 92" aria-hidden="true">${(ART[l.id] || (() => ""))()}</svg></div>` +
     `<div class="bd"><b>${esc(l.title)}</b><small>${esc(DESC[l.id] || "")}</small><span class="st">${st}</span></div></${l.ready ? "a" : "div"}>`;
 }
-document.getElementById("pathA").innerHTML = LESSONS.filter((l) => !OPTIONAL.includes(l.id)).map(card).join("");
-document.getElementById("pathB").innerHTML = LESSONS.filter((l) => OPTIONAL.includes(l.id)).map((l) => card(l, LESSONS.indexOf(l))).join("");
+document.getElementById("pathA").innerHTML = LESSONS.filter((l) => BASIC.includes(l.id)).map(card).join("");
+document.getElementById("pathB").innerHTML = LESSONS.filter((l) => !BASIC.includes(l.id)).map((l) => card(l, LESSONS.indexOf(l))).join("");
 
 /* Tiến độ: số bài đã mở mà học sinh đã chạy hết một lần; nút Học tiếp dẫn tới bài đã mở đầu tiên chưa học */
 const open = LESSONS.filter((l) => l.ready), done = open.filter((l) => learned(l.id));
