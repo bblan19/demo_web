@@ -44,10 +44,11 @@
       }
     },
     "kind": {
-      "description": "Bài 4 đến 9: cách vẽ của engine/robot-khoi.js",
+      "description": "Bài 4 đến 9: cách vẽ trong modules/<mã-bài>/ve.js",
       "enum": [
-        "goi",
-        "hanoi",
+        "khung",
+        "cay-goi",
+        "ha-noi",
         "tron",
         "cay",
         "me-cung",
@@ -173,6 +174,17 @@
       "items": {
         "type": "integer"
       }
+    },
+    "open": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }
