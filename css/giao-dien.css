@@ -105,8 +105,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* ===== Trang học ===== */
 .layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 18px 20px; max-width: 1400px; margin: 0 auto; }
-/* Hai ô đặt cạnh nhau: hình | code, giải thích | bảng biến */
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 14px; align-items: stretch; }
+/* Hai cột: hình, hàng nút, câu giải thích | code, bảng biến. Màn hình hẹp thì xếp thành một cột theo đúng thứ tự đó */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 14px; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; container-type: inline-size; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .card h2 { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
 
@@ -134,16 +135,22 @@ canvas { width: 100%; height: 210px; display: block; }
 .explain .stepno { flex: none; font-size: 12px; color: var(--quiet); white-space: nowrap; padding-top: 3px; }
 .explain p { margin: 0; font-size: 16px; }
 
-/* Bảng điều khiển */
-.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Hàng nút điều khiển, nằm ngay dưới hình để bấm nút vẫn thấy hình chạy */
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; }
 .controls button { border: 0; background: var(--soft); border-radius: 12px; padding: 9px 16px; min-width: 44px; min-height: 42px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
 .controls button:hover { filter: brightness(1.05); }
 .controls button.primary { background: var(--teal); color: #fff; box-shadow: 0 4px 12px rgba(33,166,145,.3); min-width: 120px; }
 .controls #btnNext { background: var(--btn-deep); color: #fff; box-shadow: none; }
 .controls #btnReset { background: color-mix(in srgb, var(--lime) 30%, var(--panel)); box-shadow: none; }
 .controls button:disabled { opacity: .45; cursor: default; }
-.speed { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--quiet); font-size: 14px; }
-.speed input { width: 140px; accent-color: var(--teal); }
+.speed { display: flex; align-items: center; gap: 8px; flex: 1 1 190px; padding-left: 4px; color: var(--quiet); font-size: 14px; }
+.speed input { flex: 1; min-width: 60px; accent-color: var(--teal); }
+@container (max-width: 430px) {               /* điện thoại: bốn nút vừa một hàng, thanh tốc độ ở hàng dưới */
+  .controls { display: grid; grid-template-columns: 1.2fr .8fr 1.5fr .8fr; gap: 8px 6px; padding: 10px; }
+  .controls button, .controls button.primary { min-width: 0; padding: 9px 2px; font-size: 14.5px; white-space: nowrap; }
+  .speed { grid-column: 1 / -1; }
+}
+@container (max-width: 310px) { .controls { grid-template-columns: 1fr 1fr; } }
 
 .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
 .input-row input { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--mono); }
@@ -152,8 +159,7 @@ canvas { width: 100%; height: 210px; display: block; }
 
 details.more summary { cursor: pointer; color: var(--quiet); font-size: 14px; font-weight: 600; }
 
-/* Cột phải */
-.right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Bảng biến */
 .vars { width: 100%; border-collapse: collapse; font-size: 14px; }
 .vars td { padding: 5px 0; border-bottom: 1px dashed var(--line); }
 .vars td:last-child { text-align: right; font-weight: 600; font-family: var(--mono); }
@@ -163,7 +169,8 @@ details.more summary { cursor: pointer; color: var(--quiet); font-size: 14px; fo
 code.nb { white-space: nowrap; }              /* đoạn code ngắn trong câu chữ: không ngắt giữa chừng */
 
 /* Khung code: nền tối dịu, 2 tab Mã giả (xanh chanh) | Python (xanh ngọc) */
-#codeCard { background: var(--code-bg); border-color: var(--code-line); color: var(--code-ink); padding: 12px 12px 14px; }
+#codeCard { background: var(--code-bg); border-color: var(--code-line); color: var(--code-ink); padding: 12px 12px 14px; flex: 1 0 auto; }
+#codeCard.collapsed { flex-grow: 0; }
 #codeCard h2 { color: #fff; }
 .code-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .code-head h2 { margin: 0 auto 0 0; white-space: nowrap; }
