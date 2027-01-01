@@ -1,0 +1,84 @@
+{
+  "module": "chia-de-tri",
+  "questions": [
+    {
+      "id": "chia-de-tri-01",
+      "algorithm": null,
+      "level": "nhan-biet",
+      "question": "Ba bước của cách giải chia để trị là gì?",
+      "options": [
+        "Chia bài toán, giải các bài toán con, kết hợp kết quả",
+        "Nhập dữ liệu, tính toán, in kết quả",
+        "So sánh, đổi chỗ, lặp lại",
+        "Sắp xếp, tìm kiếm, thống kê"
+      ],
+      "answer": 0,
+      "explain": "Bài toán được chia nhỏ, từng phần được giải, rồi các kết quả được kết hợp lại."
+    },
+    {
+      "id": "chia-de-tri-02",
+      "algorithm": "merge",
+      "level": "nhan-biet",
+      "question": "Khi trộn L và R, thuật toán so sánh những phần tử nào?",
+      "options": [
+        "Mọi phần tử của L với mọi phần tử của R",
+        "Phần tử nhỏ nhất còn lại của L và của R, tức L[i] và R[j]",
+        "Phần tử đầu của L và phần tử cuối của R",
+        "Hai phần tử kề nhau trong L"
+      ],
+      "answer": 1,
+      "explain": "L và R đã có thứ tự nên phần tử nhỏ nhất còn lại của mỗi dãy luôn nằm ở vị trí i và j."
+    },
+    {
+      "id": "chia-de-tri-03",
+      "algorithm": "merge",
+      "level": "thong-hieu",
+      "question": "Khi nào việc chia đôi dừng lại?",
+      "options": [
+        "Khi đoạn chỉ còn không quá 1 phần tử",
+        "Khi đoạn đã có thứ tự tăng dần",
+        "Khi đoạn còn đúng 2 phần tử",
+        "Khi L và R dài bằng nhau"
+      ],
+      "answer": 0,
+      "explain": "Đoạn có 1 phần tử thì chắc chắn đã có thứ tự, đó là trường hợp cơ sở."
+    },
+    {
+      "id": "chia-de-tri-04",
+      "algorithm": "merge",
+      "level": "thong-hieu",
+      "question": "Dãy [5, 3, 9, 7, 2] được chia tại mid = 5 // 2 = 2 thành hai nửa nào?",
+      "options": [
+        "[5, 3, 9] và [7, 2]",
+        "[5, 9, 2] và [3, 7]",
+        "[5, 3] và [9, 7, 2]",
+        "[2, 3] và [5, 7, 9]"
+      ],
+      "answer": 2,
+      "explain": "L gồm 2 phần tử đầu A[0], A[1]; R gồm các phần tử còn lại."
+    },
+    {
+      "id": "chia-de-tri-05",
+      "algorithm": "merge",
+      "level": "van-dung",
+      "question": "Trộn L = [3, 5] và R = [2, 7, 9]. Sau 3 phép so sánh đầu tiên, B là dãy nào?",
+      "options": ["[2, 3, 5]", "[3, 5, 2]", "[2, 3, 7]", "[2, 7, 9]"],
+      "answer": 0,
+      "explain": "So 3 với 2 lấy 2; so 3 với 7 lấy 3; so 5 với 7 lấy 5."
+    },
+    {
+      "id": "chia-de-tri-06",
+      "algorithm": "merge",
+      "level": "van-dung",
+      "question": "Sắp xếp một dãy rất dài, vì sao sắp xếp trộn thường nhanh hơn sắp xếp nổi bọt?",
+      "options": [
+        "Vì không cần so sánh phần tử nào",
+        "Vì cần khoảng n log n phép so sánh thay vì khoảng n²/2",
+        "Vì không cần thêm chỗ nhớ",
+        "Vì chỉ duyệt dãy đúng một lần"
+      ],
+      "answer": 1,
+      "explain": "Dãy chỉ chia đôi khoảng log₂n lần, mỗi tầng trộn nhiều nhất khoảng n phép so sánh."
+    }
+  ]
+}

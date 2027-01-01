@@ -1,0 +1,146 @@
+{
+  "module": "cay-nhi-phan",
+  "questions": [
+    {
+      "id": "cay-nhi-phan-01",
+      "algorithm": null,
+      "level": "nhan-biet",
+      "question": "Cây lưu bằng mảng T. Nút ở ô i = 2 có con trái nằm ở ô nào?",
+      "options": ["T[3]", "T[4]", "T[5]", "T[6]"],
+      "answer": 2,
+      "explain": "Con trái của nút i nằm ở ô 2i + 1 = 2 × 2 + 1 = 5."
+    },
+    {
+      "id": "cay-nhi-phan-02",
+      "algorithm": "dung",
+      "level": "thong-hieu",
+      "question": "Trong cây tìm kiếm nhị phân, các số nằm bên trái một nút có đặc điểm gì?",
+      "options": [
+        "Đều nhỏ hơn số ở nút đó",
+        "Đều lớn hơn số ở nút đó",
+        "Đều là số chẵn",
+        "Chỉ con trái trực tiếp nhỏ hơn, các nút dưới nữa thì tuỳ ý"
+      ],
+      "answer": 0,
+      "explain": "Quy tắc đúng với cả cây con trái, không chỉ với con trái trực tiếp."
+    },
+    {
+      "id": "cay-nhi-phan-03",
+      "algorithm": "dung",
+      "level": "van-dung",
+      "question": "Cây đang có 50, 30, 70, 20, 40, 80 (chèn theo thứ tự đó). Chèn thêm 60 thì 60 nằm ở ô nào?",
+      "options": [
+        "T[5], con trái của 70",
+        "T[2], thay chỗ 70",
+        "T[6], con phải của 70",
+        "T[4], con phải của 30"
+      ],
+      "answer": 0,
+      "explain": "60 > 50 nên sang phải tới 70; 60 < 70 nên sang trái, tới ô 2 × 2 + 1 = 5 đang rỗng."
+    },
+    {
+      "id": "cay-nhi-phan-04",
+      "algorithm": "dung",
+      "level": "van-dung",
+      "question": "Chèn lần lượt 10, 20, 30, 40 vào cây rỗng thì cây có dạng nào?",
+      "options": [
+        "Cân đối, 20 là gốc",
+        "Lệch hẳn sang phải, mỗi tầng một nút",
+        "Lệch hẳn sang trái, mỗi tầng một nút"
+      ],
+      "answer": 1,
+      "explain": "Số sau luôn lớn hơn mọi số trước nên lần nào cũng đi sang phải."
+    },
+    {
+      "id": "cay-nhi-phan-05",
+      "algorithm": "tim",
+      "level": "thong-hieu",
+      "question": "Tìm K trên cây tìm kiếm nhị phân, khi K < T[i] thì làm gì?",
+      "options": [
+        "Sang con trái, bỏ qua cả cây con phải",
+        "Sang con phải, bỏ qua cả cây con trái",
+        "Quay về gốc",
+        "Xét cả hai cây con"
+      ],
+      "answer": 0,
+      "explain": "Mọi số bên phải đều lớn hơn T[i] nên không thể bằng K."
+    },
+    {
+      "id": "cay-nhi-phan-06",
+      "algorithm": "tim",
+      "level": "van-dung",
+      "question": "Cây có gốc 50, hai con 30 và 70, con của 30 là 20 và 40, con phải của 70 là 80. Tìm K = 40 cần xét những nút nào?",
+      "options": ["50, 30, 40", "50, 70, 40", "50, 30, 20, 40", "20, 30, 40"],
+      "answer": 0,
+      "explain": "40 < 50 sang trái; 40 > 30 sang phải; gặp 40."
+    },
+    {
+      "id": "cay-nhi-phan-07",
+      "algorithm": "duyet-truoc",
+      "level": "nhan-biet",
+      "question": "Duyệt trước in nút đang đứng vào lúc nào?",
+      "options": [
+        "Trước khi đi vào hai cây con",
+        "Sau khi xong cây con trái",
+        "Sau khi xong cả hai cây con"
+      ],
+      "answer": 0,
+      "explain": "Thứ tự của duyệt trước là nút, trái, phải."
+    },
+    {
+      "id": "cay-nhi-phan-08",
+      "algorithm": "duyet-truoc",
+      "level": "van-dung",
+      "question": "Cây có gốc 50, hai con 30 và 70, con của 30 là 20 và 40, con phải của 70 là 80. Kết quả duyệt trước là gì?",
+      "options": [
+        "20, 30, 40, 50, 70, 80",
+        "20, 40, 30, 80, 70, 50",
+        "50, 30, 20, 40, 70, 80",
+        "50, 30, 70, 20, 40, 80"
+      ],
+      "answer": 2,
+      "explain": "In 50, đi hết bên trái được 30, 20, 40, rồi sang bên phải được 70, 80."
+    },
+    {
+      "id": "cay-nhi-phan-09",
+      "algorithm": "duyet-giua",
+      "level": "thong-hieu",
+      "question": "Duyệt giữa một cây tìm kiếm nhị phân thì kết quả có gì đặc biệt?",
+      "options": ["Là dãy tăng dần", "Là dãy giảm dần", "Bắt đầu bằng số ở gốc", "Kết thúc bằng số ở gốc"],
+      "answer": 0,
+      "explain": "Ở mỗi nút, các số nhỏ hơn (bên trái) được in trước, các số lớn hơn (bên phải) được in sau."
+    },
+    {
+      "id": "cay-nhi-phan-10",
+      "algorithm": "duyet-giua",
+      "level": "van-dung",
+      "question": "Cây có gốc 50, hai con 30 và 70, con của 30 là 20 và 40, con phải của 70 là 80. Số nào được in ngay sau 40 khi duyệt giữa?",
+      "options": ["30", "50", "70", "80"],
+      "answer": 1,
+      "explain": "Kết quả duyệt giữa là 20, 30, 40, 50, 70, 80."
+    },
+    {
+      "id": "cay-nhi-phan-11",
+      "algorithm": "duyet-sau",
+      "level": "nhan-biet",
+      "question": "Trong duyệt sau, nút nào được in cuối cùng?",
+      "options": ["Nút gốc", "Nút lá ngoài cùng bên trái", "Nút lá ngoài cùng bên phải"],
+      "answer": 0,
+      "explain": "Gốc chỉ được in khi cả hai cây con đã duyệt xong."
+    },
+    {
+      "id": "cay-nhi-phan-12",
+      "algorithm": "duyet-sau",
+      "level": "van-dung",
+      "question": "Cây có gốc 50, hai con 30 và 70, con của 30 là 20 và 40, con phải của 70 là 80. Kết quả duyệt sau là gì?",
+      "options": [
+        "20, 30, 40, 50, 70, 80",
+        "20, 40, 30, 80, 70, 50",
+        "50, 30, 20, 40, 70, 80",
+        "80, 70, 50, 40, 30, 20"
+      ],
+      "answer": 1,
+      "explain": "Xong cây con trái được 20, 40, 30; xong cây con phải được 80, 70; cuối cùng in 50."
+    }
+  ]
+}

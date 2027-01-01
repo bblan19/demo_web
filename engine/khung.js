@@ -11,6 +11,9 @@
  *     footer: true                    // có chân trang hay không (mặc định có)
  *   });
  *
+ * Vạch xanh dưới thanh trượt theo mục đang xem: ở trang chủ nó đổi khi bấm hoặc cuộn tới mục,
+ * ở trang bài học nó đứng ở mục "active".
+ *
  * Thanh có sẵn nút Đăng nhập (id="btnLogin"). Trang nào cần xử lý riêng thì gán lại onclick cho nút này.
  * Khi đổi chế độ sáng/tối, khung phát sự kiện "khung:theme" trên window để trang vẽ lại hình (canvas).
  * Chế độ đã chọn được lưu trong localStorage (khoá "theme") và áp dụng ngay khi nạp file này.
@@ -45,11 +48,11 @@
   ];
 
   function header(o) {
-    const nav = NAV.map((n) => `<a href="${o.root}${n.hash}" class="${n.id === o.active ? "on" : ""}"${n.id === o.active ? ' aria-current="page"' : ""}>${n.label}</a>`).join("");
+    const nav = NAV.map((n) => `<a href="${o.root}${n.hash}" data-nav="${n.id}" class="${n.id === o.active ? "on" : ""}"${n.id === o.active ? ' aria-current="page"' : ""}>${n.label}</a>`).join("");
     const acts = (o.actions || []).map((a) => `<button type="button" class="link" id="${esc(a.id)}"${a.pressed != null ? ` aria-pressed="${a.pressed}"` : ""}>${esc(a.label)}</button>`).join("");
     return `<header class="site-top"><div class="in">
   <a class="logo" href="${o.root}">${LOGO}<span>Mô phỏng Mảng</span></a>
-  <nav aria-label="Điều hướng chính">${nav}</nav>
+  <nav aria-label="Điều hướng chính">${nav}<i class="bar" aria-hidden="true"></i></nav>
   ${acts}
   <button type="button" class="icon" id="btnTheme" aria-label="Chuyển chế độ sáng tối" title="Chế độ sáng / tối"></button>
   <button type="button" class="login" id="btnLogin">Đăng nhập</button>
@@ -81,10 +84,78 @@
   }
   function changed() { setThemeIcon(); global.dispatchEvent(new CustomEvent("khung:theme", { detail: { dark: isDark() } })); }
 
+  /* Vạch xanh dưới mục đang xem */
+  function navBar(o) {
+    const nav = document.querySelector(".site-top nav"), bar = nav && nav.querySelector(".bar");
+    if (!bar) return;
+    const links = [...nav.querySelectorAll("a")];
+    let cur = o.active;
+
+    function place() {
+      const a = links.find((x) => x.dataset.nav === cur);
+      if (!a || !a.offsetWidth) { bar.style.width = "0"; return; }
+      bar.style.width = a.offsetWidth - 22 + "px";                       // 22 = lề trái + phải của chữ
+      bar.style.transform = `translateX(${a.offsetLeft + 11}px)`;
+    }
+    function set(id) {
+      if (id === cur) return;
+      cur = id;
+      links.forEach((a) => {
+        const on = a.dataset.nav === id;
+        a.classList.toggle("on", on);
+        if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      });
+      bar.classList.add("go");                                           // chỉ trượt khi đổi mục, không trượt lúc mới mở trang
+      place();
+    }
+    new ResizeObserver(() => { bar.classList.remove("go"); place(); }).observe(nav);
+    place();
+
+    /* Trang chủ: các mục nằm ngay trong trang nên theo dõi vị trí cuộn */
+    const secs = NAV.filter((n) => n.hash && document.querySelector(n.hash)).map((n) => ({ id: n.id, el: document.querySelector(n.hash) }));
+    if (o.active !== "trang-chu" || !secs.length) return;
+    let pin = null;                                                      // mục vừa bấm: giữ nguyên tới khi người dùng cuộn đi chỗ khác
+
+    function spy() {
+      if (pin) {
+        if (pin.y == null || Math.abs(scrollY - pin.y) < 2) return;
+        pin = null;
+      }
+      const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const seen = atEnd ? secs : secs.filter((s) => s.el.getBoundingClientRect().top <= innerHeight * .35);
+      set(seen.length ? seen[seen.length - 1].id : "trang-chu");
+    }
+    function pick(id) {
+      const p = pin = { y: null };
+      set(id);
+      setTimeout(() => { p.y = scrollY; }, 120);                         // chờ trình duyệt nhảy tới mục rồi mới ghi vị trí
+    }
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (a.origin !== location.origin || a.pathname !== location.pathname) return;
+      const s = secs.find((x) => "#" + x.el.id === a.hash);
+      if (s) pick(s.id);
+      else if (!a.hash) {                                                // Trang chủ: cuộn lên đầu, không tải lại trang
+        e.preventDefault();
+        if (location.hash) history.pushState(null, "", a.pathname);
+        scrollTo(0, 0);
+        pick("trang-chu");
+      }
+    });
+    global.addEventListener("scroll", spy, { passive: true });
+    global.addEventListener("resize", spy);
+    global.addEventListener("load", () => {
+      const s = secs.find((x) => "#" + x.el.id === location.hash);
+      if (s) pick(s.id); else spy();
+    });
+  }
+
   function mount(opts) {
     const o = Object.assign({ root: "./", active: "", actions: [], footer: true }, opts);
     if (!document.querySelector(".site-top")) document.body.insertAdjacentHTML("afterbegin", header(o));
     if (o.footer && !document.querySelector(".site-foot")) document.body.insertAdjacentHTML("beforeend", footer(o));
+    navBar(o);
     setThemeIcon();
     document.getElementById("btnTheme").onclick = () => {
       const t = isDark() ? "light" : "dark";

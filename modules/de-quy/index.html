@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4. Đệ quy – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 4. Đệ quy: phần sinh bước của giai thừa, Fibonacci và Tháp Hà Nội.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
+ * Nội dung chữ nằm ở data/modules/de-quy.json và data/quiz/de-quy.json.
+ * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). Dữ liệu vào là một số n. */
+
+const LIMIT = { "giai-thua": [1, 6], fibonacci: [1, 5], "ha-noi": [1, 4] };   // giới hạn n để hình còn đọc được
+
+/* Ghi các bước: base() trả về phần hình vẽ hiện tại, o là phần riêng của bước */
+function makeRecorder(base) {
+  const steps = [], st = { cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({ compare: [], swap: [], done: [], vars: {}, line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null }, base(), o));
+  return { steps, st, push };
+}
+
+const ALGORITHMS = {
+  /* Mã giả: 0 GT(n) | 1 nếu n = 0 | 2 trả về n × GT(n−1)
+     Python: 0 def | 1 if | 2 return 1 | 3 return n * … */
+  "giai-thua": {
+    gen(n) {
+      const frames = [], last = () => frames[frames.length - 1];      // các lời gọi chưa xong, khung ngoài cùng đứng đầu
+      const { steps, st, push } = makeRecorder(() => ({ kind: "khung", n, frames: frames.map((f) => ({ ...f })) }));
+      push({ line: 0, linePy: 0, vars: { n }, result: `${n}! = ?`, explain: `Tính ${n}! bằng hàm GT(n). Mỗi lời gọi mở một khung nằm trong khung đang chờ.` });
+      for (let k = n; k >= 0; k--) {
+        st.cmp++;
+        if (k < n) last().st = "idle";
+        frames.push({ id: k, label: k ? `GT(${k}) = ${k} × GT(${k - 1})` : "GT(0) = ?", st: "cmp" });
+        push(k ? { line: 2, linePy: 3, vars: { n: k }, explain: `Gọi GT(${k}): ${k} ≠ 0 nên phải chờ kết quả của GT(${k - 1}).` }
+          : { line: 1, linePy: 1, vars: { n: 0 }, explain: "Gọi GT(0): n = 0 là trường hợp cơ sở, không gọi tiếp." });
+      }
+      let r = 1;
+      Object.assign(last(), { label: "GT(0) = 1", st: "swap" });
+      push({ line: 1, linePy: 2, vars: { n: 0, "trả về": 1 }, explain: "GT(0) trả về 1. Từ đây các lời gọi lần lượt kết thúc." });
+      for (let k = 1; k <= n; k++) {
+        const old = r;
+        r *= k;
+        frames.pop();
+        Object.assign(last(), { label: `GT(${k}) = ${k} × ${old} = ${r}`, st: "swap" });
+        push({ up: old, line: 2, linePy: 3, vars: { n: k, "trả về": r }, explain: `GT(${k - 1}) xong nên khung của nó đóng lại. GT(${k}) = ${k} × ${old} = ${r}.` });
+      }
+      frames.pop();
+      push({ vars: { "kết quả": r }, result: `${n}! = ${r}`, explain: `Xong! ${n}! = ${r} sau ${st.cmp} lần gọi hàm. Mọi khung đã đóng.` });
+      return steps;
+    }
+  },
+
+  /* Mã giả: 0 F(n) | 1 nếu n ≤ 1 | 2 trả về F(n−1) + F(n−2)
+     Python: 0 def | 1 if | 2 return n | 3 return F(n - 1) + F(n - 2) */
+  fibonacci: {
+    gen(n) {
+      const leavesOf = (k) => (k <= 1 ? 1 : leavesOf(k - 1) + leavesOf(k - 2)), leaves = leavesOf(n), times = {};
+      const nodes = [];
+      let nextLeaf = 0, nextId = 0;
+      const { steps, st, push } = makeRecorder(() => ({ kind: "cay-goi", depth: Math.max(1, n - 1), leaves, nodes: nodes.map((x) => ({ ...x })) }));
+      push({ line: 0, linePy: 0, vars: { n }, result: `F(${n}) = ?`, explain: `Tính F(${n}), với F(0) = 0, F(1) = 1 và F(n) = F(n−1) + F(n−2).` });
+
+      function call(k, parent, d) {
+        st.cmp++; times[k] = (times[k] || 0) + 1;
+        const x = { id: nextId++, p: parent ? parent.id : null, d, x: 0, label: `F(${k})`, sub: "", st: "cmp" }, w = leavesOf(k);
+        x.x = (nextLeaf + w / 2) / leaves;
+        if (parent) parent.st = "idle";
+        nodes.push(x);
+        if (k <= 1) {
+          nextLeaf++;
+          push({ line: 1, linePy: 1, vars: { n: k }, explain: `Gọi F(${k}): ${k} ≤ 1 là trường hợp cơ sở.` });
+          x.sub = `= ${k}`; x.st = "swap";
+          push({ line: 1, linePy: 2, vars: { n: k, "trả về": k }, explain: `F(${k}) trả về ${k}.` });
+          return { x, v: k };
+        }
+        push({ line: 2, linePy: 3, vars: { n: k }, explain: `Gọi F(${k}): cần F(${k - 1}) và F(${k - 2}). Tính F(${k - 1}) trước.` });
+        const a = call(k - 1, x, d + 1);
+        a.x.st = "done"; x.st = "cmp"; x.sub = `${a.v} + ?`;
+        push({ up: { from: a.x.id, to: x.id, v: a.v }, line: 2, linePy: 3, vars: { n: k, [`F(${k - 1})`]: a.v }, explain: `F(${k - 1}) = ${a.v}. F(${k}) còn cần F(${k - 2}).` });
+        const b = call(k - 2, x, d + 1);
+        b.x.st = "done"; x.st = "swap"; x.sub = `= ${a.v + b.v}`;
+        push({ up: { from: b.x.id, to: x.id, v: b.v }, line: 2, linePy: 3, vars: { n: k, [`F(${k - 1})`]: a.v, [`F(${k - 2})`]: b.v, "trả về": a.v + b.v }, explain: `F(${k}) = F(${k - 1}) + F(${k - 2}) = ${a.v} + ${b.v} = ${a.v + b.v}.` });
+        return { x, v: a.v + b.v };
+      }
+      const r = call(n, null, 0);
+      push({ vars: { "kết quả": r.v }, explain: `Xong! F(${n}) = ${r.v} sau ${st.cmp} lần gọi hàm.` + (times[1] > 1 ? ` Riêng F(1) được tính tới ${times[1]} lần.` : "") });
+      return steps;
+    }
+  },
+
+  /* Mã giả: 0 HN(n, A, B, C) | 1 nếu n = 1: chuyển, quay về | 2 HN(n−1, A, C, B) | 3 chuyển đĩa n | 4 HN(n−1, B, A, C)
+     Python: 0 def | 1 if | 2 print | 3 return | 4 HN | 5 print | 6 HN */
+  "ha-noi": {
+    gen(n) {
+      const rods = { A: [], B: [], C: [] }, stack = [];
+      for (let s = n; s >= 1; s--) rods.A.push(s);
+      let id = 0, at = 0;                                      // at: cọc mà cần cẩu đang đứng
+      const { steps, st, push } = makeRecorder(() => ({ kind: "ha-noi", cap: n, at, carry: null, rods: [rods.A.slice(), rods.B.slice(), rods.C.slice()], stack: stack.map((f) => ({ ...f })) }));
+      const move = (s, a, c) => { st.sw++; rods[c].push(rods[a].pop()); at = "ABC".indexOf(c); return s; };
+      push({ line: 0, linePy: 0, vars: { n }, explain: `Chuyển ${n} đĩa từ cọc A sang cọc C. Mỗi lần một đĩa, không đặt đĩa lớn lên đĩa nhỏ.` });
+
+      function hn(k, a, b, c, line, linePy) {
+        st.cmp++;
+        const f = { id: id++, label: `HN(${k},${a},${b},${c})`, st: "cmp" }, vars = { n: k, "từ cọc": a, "trung gian": b, "tới cọc": c };
+        if (stack.length) stack[stack.length - 1].st = "idle";
+        stack.push(f);
+        push({ line, linePy, vars, explain: `Gọi HN(${k}, ${a}, ${b}, ${c}): chuyển ${k} đĩa từ ${a} sang ${c}, dùng ${b} làm trung gian.` });
+        if (k === 1) {
+          push({ carry: move(1, a, c), sw: st.sw, line: 1, linePy: 2, vars, explain: `n = 1: chuyển đĩa 1 từ ${a} sang ${c} rồi quay về.` });
+          return;
+        }
+        hn(k - 1, a, c, b, 2, 4);
+        stack.pop(); f.st = "cmp";
+        push({ carry: move(k, a, c), sw: st.sw, line: 3, linePy: 5, vars, explain: `${k - 1} đĩa nhỏ đã sang ${b}. Chuyển đĩa ${k} từ ${a} sang ${c}.` });
+        hn(k - 1, b, a, c, 4, 6);
+        stack.pop(); f.st = "cmp";
+        push({ line: 4, linePy: 6, vars, explain: `${k - 1} đĩa nhỏ đã sang ${c}. Lời gọi HN(${k}, ${a}, ${b}, ${c}) hoàn thành.` });
+      }
+      hn(n, "A", "B", "C", 0, 0);
+      stack.pop();
+      push({ vars: { n }, explain: `Xong! Cần ${st.sw} lần chuyển đĩa, đúng bằng 2^${n} − 1.` });
+      return steps;
+    }
+  }
+};
+
+function parseInput(text, rule, algo) {
+  const [lo, hi] = LIMIT[algo.id], m = String(text).trim().match(/^(?:n\s*=\s*)?(\d+)$/i), n = m ? Number(m[1]) : NaN;
+  return n >= lo && n <= hi ? n : `Nhập một số nguyên n từ ${lo} đến ${hi}.`;
+}
+function randomInput(rule, algo) {
+  const lo = 2, hi = LIMIT[algo.id][1];
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+}
+
+const FALLBACK = {
+  glossary: [
+    { id: "de-quy", vi: "Đệ quy", en: "Recursion", definition: "Cách giải bài toán bằng hàm gọi lại chính nó với dữ liệu nhỏ hơn." },
+    { id: "truong-hop-co-so", vi: "Trường hợp cơ sở", en: "Base case", definition: "Trường hợp đơn giản nhất, trả lời ngay mà không gọi đệ quy." },
+    { id: "loi-goi-ham", vi: "Lời gọi hàm", en: "Function call", definition: "Một lần chạy hàm với một bộ tham số cụ thể." },
+    { id: "ngan-xep-loi-goi", vi: "Ngăn xếp lời gọi", en: "Call stack", definition: "Nơi máy tính lưu các lời gọi hàm chưa xong; lời gọi sau kết thúc trước." }
+  ]
+};
+
+Lesson.mount({
+  id: "de-quy", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
+  parseInput, randomInput, exampleLabel: "Ví dụ mẫu",
+  formatInput: (n) => String(n),
+  inputFits: (n, algo) => n >= LIMIT[algo.id][0] && n <= LIMIT[algo.id][1],
+  inputLabel: (algo) => `Giá trị n (từ ${LIMIT[algo.id].join(" đến ")}):`,
+  legend: (algo) => (algo.id === "ha-noi" ? [["idle", "Lời gọi đang chờ"], ["cmp", "Lời gọi đang chạy"], ["swap", "Đĩa vừa chuyển"]]
+    : [["idle", "Đang chờ"], ["cmp", "Đang chạy"], ["swap", "Vừa trả kết quả"], ["done", "Đã xong"]])
+});
+</script>
+</body>
+</html>

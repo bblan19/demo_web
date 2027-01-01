@@ -38,6 +38,8 @@ Tên các trường giữ giống demo Sắp xếp để không phải sửa l�
 | cmp, sw | số nguyên | không | Số phép so sánh và số lần đổi chỗ (hoặc dịch) tính đến bước này |
 | anim | "swap" hoặc null | không | Có chạy hiệu ứng trượt khi chuyển sang bước này hay không. Bước ghi giá trị (như dịch phần tử của sắp xếp chèn) để null |
 | ids | mảng số | không | Mã của từng ô, chỉ dùng trong code để làm hiệu ứng trượt. Khi đổi chỗ thì mã đi theo giá trị; khi ghi giá trị mới vào ô thì cấp mã mới |
+| open | mảng chỉ số | không | Bài Tìm kiếm: các ô đã so sánh với K, tức là các hộp đã mở nắp |
+| ms | số nguyên | không | Thời gian tối thiểu của hiệu ứng (mili giây), cho bước cần chạy lâu hơn tốc độ đang chọn |
 
 Ô không có trong compare, swap và done là ô chưa xét (màu xám). Nếu một ô có trong nhiều trường thì ưu tiên swap trước, rồi đến compare, cuối cùng là done.
 
@@ -71,7 +73,34 @@ Với các bài vẽ dạng lưới, bước mô phỏng dùng trường grid (m
   "vars": { "i": 1, "j": 2, "s": 15 }, "line": 3, "explain": "Cộng B[1][2]=6 vào s, được s = 21." }
 ```
 
-Dạng bước cho các bài có cây (Đệ quy, Chia để trị, Cây nhị phân) sẽ bổ sung ở đợt 2.
+### Bài 4 đến 9: bước có trường kind
+
+Sáu bài nâng cao không vẽ mảng một chiều nên bước không có array hay grid. Thay vào đó có trường kind cho biết cách vẽ, và phần hình nằm ở `modules/<mã-bài>/ve.js`. Các trường vars, line, linePy, explain, cmp, sw dùng như trên; compare, swap, done để mảng rỗng (riêng "tron" ghi compare là mã hai phần tử đang so sánh).
+
+| kind | Dùng cho | Trường của hình |
+| --- | --- | --- |
+| khung | Giai thừa | n, frames (các lời gọi chưa xong, khung ngoài cùng đứng đầu), up (giá trị khung con vừa trả về), result (dòng chữ lớn ở bước đầu và bước cuối) |
+| cay-goi | Fibonacci | nodes (cây lời gọi: p là nút cha, d là tầng, x từ 0 đến 1), depth, leaves (số lá), up ({from, to, v}: kết quả đi từ nút con lên nút cha), result |
+| ha-noi | Tháp Hà Nội | rods (3 cọc, mỗi cọc ghi cỡ đĩa từ đáy lên), at (cọc cần cẩu đang đứng), carry (đĩa vừa chuyển), stack (ngăn xếp lời gọi), cap (số tầng nhiều nhất của stack) |
+| tron | Sắp xếp trộn | n, depth, segs (các đoạn), cells (các phần tử), at ({l, r}: đoạn đang làm), phase ("chia", "tron", "xong", để trống ở bước đầu), head ({i, j}: mã hai số đứng đầu L và R, chỉ có khi đang trộn), badge (chữ trong bảng so sánh) |
+| cay | Cây nhị phân | mode ("dung", "tim", "duyet"), size (số ô của T), nodes, cur (ô đang xét), next (ô sẽ sang), key (số K đang lăn), wait (các số đang chờ), placed (nút vừa đặt), bot (nút robot đang đứng), out (các nút đã in), badge |
+| me-cung | BFS, DFS | mode ("bfs", "dfs"), maze (0 đi được, 1 tường), st (trạng thái từng ô), txt (chữ trong ô), from, to, bot (ô đang xét), wait (các ô đang chờ trong Q hoặc S), waitName, way (đường tìm được, từ X tới Đ), back (true khi đang quay lui) |
+| ngan-xep | Ngăn xếp | stack, out (đã lấy ra), chips (các lệnh), perRow, badge, carry (vừa lấy ra) |
+| hang-doi | Hàng đợi | queue, out, chips, carry |
+| vong | Hàng đợi trong mảng vòng | size, slots (ô trống ghi null), front, count, out, chips, carry |
+
+Mỗi vật trong hình có trường st là màu trạng thái: idle, cmp, swap, done, way (xem `docs/giao-dien-chung.md`). Vật giữ nguyên id giữa hai bước thì di chuyển từ chỗ cũ sang chỗ mới, nên không đổi id của một phần tử đang được di chuyển.
+
+Dữ liệu vào (defaultInput) của từng bài:
+
+| Bài | Dạng dữ liệu |
+| --- | --- |
+| de-quy | một số n |
+| chia-de-tri | dãy số |
+| cay-nhi-phan | {"array": [50, 30, 70], "key": 40}, key chỉ dùng khi tìm |
+| do-thi | mảng hai chiều 6 hàng, 8 cột, gồm 0 và 1; xuất phát ở góc trên trái, đích ở góc dưới phải |
+| ngan-xep | [["push", 5], ["pop"]], hoặc {"text": "([])"} với bài kiểm tra dấu ngoặc |
+| hang-doi | [["enqueue", 5], ["dequeue"]] |
 
 ## 3. Nội dung bài: data/modules/<mã-bài>.json
 

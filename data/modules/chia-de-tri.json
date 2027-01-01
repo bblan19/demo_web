@@ -1,0 +1,93 @@
+{
+  "id": "chia-de-tri",
+  "title": "Chia để trị",
+  "order": 5,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Chia để trị là cách giải bài toán theo ba bước: chia thành các bài toán con nhỏ hơn cùng dạng, giải từng bài toán con, rồi kết hợp các kết quả. Sắp xếp trộn (Merge Sort) là ví dụ quen thuộc nhất của cách làm này.",
+  "defaultInput": [5, 3, 9, 7, 2],
+  "inputRule": { "minLength": 2, "maxLength": 8, "minValue": 0, "maxValue": 99 },
+  "algorithms": [
+    {
+      "id": "merge",
+      "name": "Sắp xếp trộn",
+      "defaultInput": [5, 3, 9, 7, 2],
+      "pseudocode": [
+        "MergeSort(A):",
+        "  nếu A có không quá 1 phần tử: trả về A",
+        "  chia A thành hai nửa L và R",
+        "  L ← MergeSort(L);  R ← MergeSort(R)",
+        "  trong khi L và R đều còn phần tử:",
+        "    nếu L[i] ≤ R[j]: đưa L[i] vào B",
+        "    ngược lại: đưa R[j] vào B",
+        "  đưa phần còn lại vào B",
+        "  trả về B"
+      ],
+      "python": [
+        "def MergeSort(A):",
+        "    if len(A) <= 1:",
+        "        return A",
+        "    mid = len(A) // 2",
+        "    L = MergeSort(A[:mid])",
+        "    R = MergeSort(A[mid:])",
+        "    B = []",
+        "    i = j = 0",
+        "    while i < len(L) and j < len(R):",
+        "        if L[i] <= R[j]:",
+        "            B.append(L[i]); i = i + 1",
+        "        else:",
+        "            B.append(R[j]); j = j + 1",
+        "    return B + L[i:] + R[j:]"
+      ],
+      "complexity": "Dãy được chia đôi khoảng log₂n lần, mỗi tầng trộn lại n phần tử nên độ phức tạp là O(n log n), nhanh hơn O(n²) của nổi bọt, chọn, chèn khi n lớn. Đổi lại cần thêm chỗ nhớ cho dãy B.",
+      "counterLabels": { "cmp": "Số phép so sánh", "sw": "Số lần đưa vào B" },
+      "theory": {
+        "what": "Sắp xếp trộn chia đôi dãy cho tới khi mỗi phần chỉ còn một phần tử, rồi trộn dần các phần đã có thứ tự lại với nhau. Khi trộn chỉ cần so sánh hai phần tử đứng đầu của L và R, lấy phần tử nhỏ hơn.",
+        "idea": "Giống xếp bài kiểm tra theo điểm: chia đôi chồng bài cho hai bạn xếp, rồi gộp hai chồng đã xếp thành một.",
+        "tags": ["Chia đôi", "Trộn hai dãy đã sắp", "O(n log n)"],
+        "steps": [
+          "Dãy có không quá 1 phần tử thì đã có thứ tự, trả về ngay.",
+          "Chia dãy tại `mid` thành hai nửa `L` và `R`, sắp xếp từng nửa bằng đệ quy.",
+          "So sánh `L[i]` với `R[j]`, đưa phần tử nhỏ hơn vào `B`.",
+          "Một nửa hết trước thì đưa toàn bộ phần còn lại của nửa kia vào `B`."
+        ]
+      },
+      "practice": {
+        "fn": "merge_sort",
+        "task": "Viết hàm đệ quy `merge_sort(A)` trả về danh sách gồm các phần tử của `A` xếp tăng dần bằng sắp xếp trộn.",
+        "example": "merge_sort([5, 3, 9, 7, 2]) → [2, 3, 5, 7, 9]",
+        "starter": [
+          "def merge_sort(A):",
+          "    if len(A) <= 1:",
+          "        return A",
+          "    mid = len(A) // 2",
+          "    L = merge_sort(A[:mid])",
+          "    R = merge_sort(A[mid:])",
+          "    B = []",
+          "    # Trộn L và R vào B",
+          "",
+          "    return B"
+        ],
+        "hint": "Đặt `i = j = 0`. Trong khi `i < len(L) and j < len(R)`: phần tử nào nhỏ hơn thì thêm vào `B` và tăng chỉ số tương ứng. Cuối cùng `return B + L[i:] + R[j:]`.",
+        "forbid": ["sorted(", ".sort("],
+        "tests": [
+          { "args": [[5, 3, 9, 7, 2]], "expect": [2, 3, 5, 7, 9] },
+          { "args": [[]], "expect": [] },
+          { "args": [[4]], "expect": [4] },
+          { "args": [[2, 1]], "expect": [1, 2] },
+          { "args": [[1, 2, 3, 4]], "expect": [1, 2, 3, 4] },
+          { "args": [[9, 7, 5, 3, 1]], "expect": [1, 3, 5, 7, 9] },
+          { "args": [[4, 2, 4, 1, 2]], "expect": [1, 2, 2, 4, 4] },
+          { "args": [[8, 0, 6, 3, 12, 5, 1, 10]], "expect": [0, 1, 3, 5, 6, 8, 10, 12] }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "chia-de-tri",
+    "sap-xep-tron",
+    "tron",
+    "de-quy",
+    "phep-so-sanh"
+  ]
+}

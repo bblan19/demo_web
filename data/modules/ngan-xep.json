@@ -1,0 +1,142 @@
+{
+  "id": "ngan-xep",
+  "title": "Ngăn xếp",
+  "order": 8,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Ngăn xếp là cấu trúc dữ liệu chỉ thêm và lấy phần tử ở một đầu, gọi là đỉnh. Phần tử vào sau sẽ ra trước. Bài này cài đặt ngăn xếp bằng mảng S, biến top giữ chỉ số của phần tử ở đỉnh.",
+  "defaultInput": [["push", 5], ["push", 8], ["push", 2], ["pop"], ["push", 9], ["pop"], ["pop"]],
+  "inputRule": {},
+  "algorithms": [
+    {
+      "id": "push-pop",
+      "name": "Thêm và lấy (push, pop)",
+      "defaultInput": [["push", 5], ["push", 8], ["push", 2], ["pop"], ["push", 9], ["pop"], ["pop"]],
+      "pseudocode": [
+        "push(x):",
+        "  top ← top + 1;  S[top] ← x",
+        "pop():",
+        "  nếu top = −1: báo ngăn xếp rỗng",
+        "  x ← S[top];  top ← top − 1;  trả về x"
+      ],
+      "python": [
+        "S = []",
+        "def push(x):",
+        "    S.append(x)",
+        "def pop():",
+        "    if len(S) == 0:",
+        "        return None",
+        "    return S.pop()"
+      ],
+      "complexity": "push và pop chỉ đụng tới phần tử ở đỉnh nên mỗi lệnh là O(1), không phụ thuộc số phần tử đang có.",
+      "counterLabels": {},
+      "theory": {
+        "what": "Ngăn xếp có hai thao tác chính: `push(x)` đặt x lên đỉnh, `pop()` lấy phần tử ở đỉnh ra. Vì chỉ làm việc ở đỉnh nên phần tử vào sau cùng luôn được lấy ra đầu tiên (LIFO).",
+        "idea": "Giống chồng đĩa trong bếp: đĩa rửa xong đặt lên trên cùng, khi cần cũng lấy đĩa trên cùng.",
+        "tags": ["Vào sau, ra trước", "O(1) mỗi lệnh"],
+        "steps": [
+          "Lúc đầu ngăn xếp rỗng, `top = −1`.",
+          "`push(x)`: tăng `top` thêm 1 rồi ghi `S[top] = x`.",
+          "`pop()`: nếu `top = −1` thì báo ngăn xếp rỗng.",
+          "`pop()` khi còn phần tử: lấy `S[top]` ra rồi giảm `top` đi 1."
+        ]
+      },
+      "practice": {
+        "fn": "chay_ngan_xep",
+        "task": "Viết hàm `chay_ngan_xep(L)` thực hiện lần lượt các lệnh trong danh sách `L` trên một ngăn xếp rỗng và trả về danh sách các giá trị được lấy ra. Mỗi lệnh có dạng `[\"push\", x]` hoặc `[\"pop\"]`; gặp pop khi ngăn xếp rỗng thì bỏ qua.",
+        "example": "chay_ngan_xep([[\"push\", 5], [\"push\", 8], [\"pop\"]]) → [8]",
+        "starter": [
+          "def chay_ngan_xep(L):",
+          "    S = []",
+          "    ra = []",
+          "    for lenh in L:",
+          "        # lenh[0] là tên lệnh, lenh[1] là giá trị cần thêm",
+          "        pass",
+          "    return ra"
+        ],
+        "hint": "Nếu `lenh[0] == \"push\"` thì `S.append(lenh[1])`. Ngược lại, nếu `len(S) > 0` thì `ra.append(S.pop())`.",
+        "forbid": [],
+        "tests": [
+          { "args": [[["push", 5], ["push", 8], ["pop"]]], "expect": [8] },
+          { "args": [[]], "expect": [] },
+          { "args": [[["pop"]]], "expect": [] },
+          { "args": [[["push", 1], ["push", 2], ["push", 3]]], "expect": [] },
+          { "args": [[["push", 1], ["push", 2], ["push", 3], ["pop"], ["pop"], ["pop"]]], "expect": [3, 2, 1] },
+          { "args": [[["push", 5], ["push", 8], ["push", 2], ["pop"], ["push", 9], ["pop"], ["pop"]]], "expect": [2, 9, 8] },
+          { "args": [[["push", 4], ["pop"], ["pop"], ["push", 6], ["pop"]]], "expect": [4, 6] },
+          { "args": [[["pop"], ["push", 7], ["push", 7], ["pop"]]], "expect": [7] }
+        ]
+      }
+    },
+    {
+      "id": "dau-ngoac",
+      "name": "Kiểm tra dấu ngoặc",
+      "defaultInput": { "text": "{[()]}()" },
+      "pseudocode": [
+        "S ← ngăn xếp rỗng",
+        "với mỗi dấu c trong chuỗi, từ trái sang phải:",
+        "  nếu c là ngoặc mở: push c vào S",
+        "  ngược lại, nếu S rỗng: trả về Sai",
+        "  ngược lại: pop khỏi S, không khớp với c thì trả về Sai",
+        "trả về Đúng nếu S rỗng, ngược lại Sai"
+      ],
+      "python": [
+        "def DungNgoac(s):",
+        "    S = []",
+        "    cap = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}",
+        "    for c in s:",
+        "        if c in \"([{\":",
+        "            S.append(c)",
+        "        elif len(S) == 0 or S.pop() != cap[c]:",
+        "            return False",
+        "    return len(S) == 0"
+      ],
+      "complexity": "Mỗi dấu ngoặc được đọc một lần, vào và ra khỏi ngăn xếp không quá một lần nên độ phức tạp là O(n).",
+      "counterLabels": { "cmp": "Số lần so khớp" },
+      "theory": {
+        "what": "Chuỗi dấu ngoặc đúng khi mỗi ngoặc mở có một ngoặc đóng cùng loại và các cặp không cắt chéo nhau. Ngoặc mở sau phải được đóng trước, đúng với thứ tự vào sau ra trước của ngăn xếp.",
+        "idea": "Giống cất đồ vào các hộp lồng nhau: hộp mở sau cùng phải đóng lại trước tiên.",
+        "tags": ["Ứng dụng của ngăn xếp", "O(n)"],
+        "steps": [
+          "Đọc từng dấu `c` từ trái sang phải.",
+          "Gặp ngoặc mở thì push vào `S`.",
+          "Gặp ngoặc đóng thì lấy đỉnh `S` ra so; `S` rỗng hoặc không khớp thì chuỗi sai.",
+          "Đọc hết chuỗi, `S` rỗng thì chuỗi đúng, còn ngoặc mở thì chuỗi sai."
+        ]
+      },
+      "practice": {
+        "fn": "dung_ngoac",
+        "task": "Viết hàm `dung_ngoac(s)` trả về `True` nếu chuỗi `s` gồm các dấu `( ) [ ] { }` được đóng mở đúng, ngược lại trả về `False`. Chuỗi rỗng là đúng.",
+        "example": "dung_ngoac(\"([])\") → True",
+        "starter": [
+          "def dung_ngoac(s):",
+          "    S = []",
+          "    cap = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}",
+          "    for c in s:",
+          "        # Ngoặc mở thì đặt vào S, ngoặc đóng thì so với đỉnh S",
+          "        pass",
+          "    return len(S) == 0"
+        ],
+        "hint": "Nếu `c in \"([{\"` thì `S.append(c)`. Ngược lại, nếu `len(S) == 0 or S.pop() != cap[c]` thì `return False`.",
+        "forbid": [".replace(", "eval("],
+        "tests": [
+          { "args": ["([])"], "expect": true },
+          { "args": [""], "expect": true },
+          { "args": ["("], "expect": false },
+          { "args": ["]"], "expect": false },
+          { "args": ["([)]"], "expect": false },
+          { "args": ["{[()]}()"], "expect": true },
+          { "args": ["((("], "expect": false },
+          { "args": ["()[]{}"], "expect": true }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "ngan-xep",
+    "lifo",
+    "dinh-ngan-xep",
+    "push",
+    "pop"
+  ]
+}

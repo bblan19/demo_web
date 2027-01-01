@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 7. Đồ thị &amp; Mê cung – Mô phỏng thuật toán Mảng</title>
+<link rel="stylesheet" href="../../css/giao-dien.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../engine/khung.js"></script>
+<script src="../../engine/player.js"></script>
+<script src="../../engine/render-array.js"></script>
+<script src="../../engine/robot.js"></script>
+<script src="../../engine/hinh.js"></script>
+<script src="ve.js"></script>
+<script src="../../engine/lesson.js"></script>
+<script>
+"use strict";
+/* Bài 7. Đồ thị và mê cung: tìm đường trong mê cung lưu bằng mảng hai chiều (0 = ô đi được, 1 = tường).
+ * Mỗi ô đi được là một đỉnh, hai ô kề cạnh là một cạnh của đồ thị. Phần sinh bước của BFS và DFS.
+ * Giao diện, lý thuyết, câu hỏi, thực hành do engine/lesson.js lo; hình vẽ nằm ở ve.js.
+ * Nội dung chữ nằm ở data/modules/do-thi.json và data/quiz/do-thi.json.
+ * Dữ liệu vào: mảng hai chiều M. Xuất phát ở góc trên trái, đích ở góc dưới phải.
+ * line = dòng mã giả, linePy = dòng Python đang chạy (đếm từ 0). */
+
+const ROWS = 6, COLS = 8;
+const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];               // lên, phải, xuống, trái
+const name = ([r, c]) => `(${r}, ${c})`;
+
+/* Ghi các bước: base() trả về phần hình vẽ hiện tại, o là phần riêng của bước */
+function makeRecorder(base) {
+  const steps = [], st = { cmp: 0, sw: 0 };
+  const push = (o) => steps.push(Object.assign({ compare: [], swap: [], done: [], vars: {}, line: -1, linePy: -1, explain: "", cmp: st.cmp, sw: st.sw, anim: null }, base(), o));
+  return { steps, st, push };
+}
+
+/* Phần chung của BFS và DFS: màu từng ô, chữ trong ô, các ô kề chưa thăm */
+function setup(M, mode, waitName) {
+  const st = M.map((row) => row.map(() => "idle")), txt = M.map((row) => row.map(() => "")), seen = M.map((row) => row.map(() => false));
+  const from = [0, 0], to = [ROWS - 1, COLS - 1], wait = [], view = { bot: null };
+  const rec = makeRecorder(() => ({ kind: "me-cung", mode, maze: M, st: st.map((r) => r.slice()), txt: txt.map((r) => r.slice()), from, to, bot: view.bot, wait: wait.map((c) => c.slice()), waitName }));
+  const next = ([r, c]) => DIRS.map(([a, b]) => [r + a, c + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < ROWS && b < COLS && !M[a][b] && !seen[a][b]);
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  return { ...rec, count: rec.st, st, txt, seen, from, to, wait, view, next, same };
+}
+
+const ALGORITHMS = {
+  /* Mã giả: 0 cho X vào Q | 1 trong khi | 2 lấy u | 3 nếu u là Đ | 4 với mỗi ô kề v chưa thăm | 5 đánh dấu, cho v vào Q | 6 không có đường
+     Python: 0 def | 1 Q | 2 truoc | 3 while | 4 u = Q.pop(0) | 5 if | 6 return | 7 for | 8 if | 9 truoc[v] | 10 append | 11 return None */
+  bfs: {
+    gen(M) {
+      const { st, txt, seen, from, to, wait: Q, view, next, same, steps, push, count } = setup(M, "bfs", "Hàng đợi Q"), before = {}, dist = {};
+      const vars = (u) => ({ u: name(u), "số bước tới u": dist[u], "số ô trong Q": Q.length });
+      Q.push(from); seen[0][0] = true; dist[from] = 0; st[0][0] = "swap"; count.cmp++; view.bot = from;
+      push({ line: 0, linePy: 1, vars: { "số ô trong Q": 1 }, explain: "Cho ô xuất phát X (0, 0) vào hàng đợi Q. Số trong ô là số bước đi từ X." });
+      while (Q.length) {
+        const u = Q.shift();
+        view.bot = u; st[u[0]][u[1]] = "cmp";
+        if (same(u, to)) {
+          push({ line: 3, linePy: 5, vars: vars(u), explain: `Lấy u = ${name(u)} ra khỏi Q: đây là đích Đ.` });
+          st.forEach((row) => row.forEach((s, c) => { if (s !== "idle") row[c] = "done"; }));
+          const way = [];
+          for (let v = u; v; v = before[v]) { st[v[0]][v[1]] = "way"; way.unshift(v); }
+          push({ way, ms: 1500, line: 3, linePy: 6, vars: { "độ dài đường đi": dist[u] }, explain: `Xong! Lần ngược từ Đ về X được đường ngắn nhất dài ${dist[u]} bước, sau khi thăm ${count.cmp} ô.` });
+          return steps;
+        }
+        const list = next(u);
+        push({ line: 2, linePy: 4, vars: vars(u), explain: `Lấy u = ${name(u)} ở đầu Q, cách X ${dist[u]} bước.` + (list.length ? "" : " Không còn ô kề nào chưa thăm.") });
+        if (list.length) {
+          list.forEach((v) => { seen[v[0]][v[1]] = true; before[v] = u; dist[v] = dist[u] + 1; st[v[0]][v[1]] = "swap"; txt[v[0]][v[1]] = dist[v]; Q.push(v); count.cmp++; });
+          push({ line: 5, linePy: 10, cmp: count.cmp, vars: vars(u), explain: `Thêm ô kề chưa thăm ${list.map(name).join(", ")} vào cuối Q, cách X ${dist[u] + 1} bước.` });
+        }
+        st[u[0]][u[1]] = "done";
+      }
+      push({ line: 6, linePy: 11, vars: { "số ô trong Q": 0 }, explain: `Xong! Q đã rỗng mà chưa gặp Đ: không có đường đi. Đã thăm ${count.cmp} ô.` });
+      return steps;
+    }
+  },
+
+  /* Mã giả: 0 đặt X vào S | 1 trong khi | 2 u ← đỉnh S | 3 nếu u là Đ | 4 nếu có ô kề v chưa thăm: đặt v | 5 ngược lại: lấy u ra | 6 không có đường
+     Python: 0 def | 1 S | 2 da_tham | 3 while | 4 u = S[-1] | 5 if | 6 return S | 7 ke | 8 if | 9 add | 10 append | 11 else | 12 pop | 13 return None */
+  dfs: {
+    gen(M) {
+      const { st, txt, seen, from, to, wait: S, view, next, same, steps, push, count } = setup(M, "dfs", "Ngăn xếp S");
+      const vars = (u) => ({ u: name(u), "số ô trong S": S.length });
+      S.push(from); seen[0][0] = true; st[0][0] = "cmp"; count.cmp++; view.bot = from;
+      push({ line: 0, linePy: 1, vars: { "số ô trong S": 1 }, explain: "Đặt ô xuất phát X (0, 0) vào ngăn xếp S. Số trong ô là thứ tự thăm." });
+      while (S.length) {
+        const u = S[S.length - 1];
+        if (same(u, to)) {
+          S.forEach((v) => { st[v[0]][v[1]] = "way"; });
+          push({ line: 3, linePy: 6, vars: { "độ dài đường đi": S.length - 1 }, explain: `Xong! Tới đích Đ. Các ô trong S là đường đi, dài ${S.length - 1} bước, chưa chắc ngắn nhất.` });
+          return steps;
+        }
+        const v = next(u)[0];
+        if (v) {
+          st[u[0]][u[1]] = "swap"; st[v[0]][v[1]] = "cmp"; seen[v[0]][v[1]] = true; txt[v[0]][v[1]] = count.cmp++; S.push(v); view.bot = v;
+          push({ line: 4, linePy: 10, cmp: count.cmp, vars: vars(v), explain: `Từ ${name(u)} đi tiếp sang ô kề chưa thăm ${name(v)}, đặt vào đỉnh S.` });
+        } else {
+          S.pop(); st[u[0]][u[1]] = "done";
+          const p = S[S.length - 1];
+          if (p) { st[p[0]][p[1]] = "cmp"; view.bot = p; }
+          push({ back: true, line: 5, linePy: 12, vars: p ? vars(p) : { "số ô trong S": 0 }, explain: `${name(u)} là ngõ cụt: lấy ra khỏi S` + (p ? `, quay lui về ${name(p)}.` : ".") });
+        }
+      }
+      push({ line: 6, linePy: 13, vars: { "số ô trong S": 0 }, explain: `Xong! S đã rỗng mà chưa gặp Đ: không có đường đi. Đã thăm ${count.cmp} ô.` });
+      return steps;
+    }
+  }
+};
+
+/* ----- Ô nhập: các hàng của mảng M, cách nhau bằng dấu / ----- */
+function parseInput(text) {
+  const rows = String(text).split("/").map((r) => r.replace(/[\s,]/g, ""));
+  if (rows.length !== ROWS || rows.some((r) => !new RegExp(`^[01]{${COLS}}$`).test(r))) return `Cần ${ROWS} hàng cách nhau bằng dấu /, mỗi hàng ${COLS} chữ số 0 (đi được) hoặc 1 (tường).`;
+  const M = rows.map((r) => [...r].map(Number));
+  if (M[0][0] || M[ROWS - 1][COLS - 1]) return "Ô xuất phát (góc trên trái) và ô đích (góc dưới phải) phải là 0.";
+  return M;
+}
+function hasPath(M) {
+  const seen = new Set(["0,0"]), Q = [[0, 0]];
+  while (Q.length) {
+    const [r, c] = Q.shift();
+    if (r === ROWS - 1 && c === COLS - 1) return true;
+    DIRS.forEach(([a, b]) => { const y = r + a, x = c + b, k = y + "," + x; if (M[y] && M[y][x] === 0 && !seen.has(k)) { seen.add(k); Q.push([y, x]); } });
+  }
+  return false;
+}
+function randomInput() {                      // mê cung ngẫu nhiên có đường đi; thỉnh thoảng cho mê cung không có đường
+  const need = Math.random() < .9;
+  for (;;) {
+    const M = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => (Math.random() < .36 ? 1 : 0)));
+    M[0][0] = M[ROWS - 1][COLS - 1] = 0;
+    if (hasPath(M) === need) return M;
+  }
+}
+/* Bấm vào một ô để thêm hoặc bớt tường. LUOI (trong ve.js) là chỗ đặt lưới trên khung vẽ 420 × 262 */
+function onCanvasClick(x, y, M) {
+  const c = Math.floor((x * 420 - LUOI.x) / LUOI.s), r = Math.floor((y * 262 - LUOI.y) / LUOI.s);
+  if (r < 0 || c < 0 || r >= ROWS || c >= COLS || (r === 0 && c === 0) || (r === ROWS - 1 && c === COLS - 1)) return null;
+  return M.map((row, i) => row.map((v, j) => (i === r && j === c ? 1 - v : v)));
+}
+
+const FALLBACK = {
+  glossary: [
+    { id: "do-thi", vi: "Đồ thị", en: "Graph", definition: "Tập các đỉnh và các cạnh nối giữa hai đỉnh." },
+    { id: "dinh", vi: "Đỉnh", en: "Vertex", definition: "Một điểm của đồ thị; trong mê cung là một ô đi được." },
+    { id: "canh", vi: "Cạnh", en: "Edge", definition: "Đường nối hai đỉnh; trong mê cung là hai ô kề cạnh nhau." },
+    { id: "bfs", vi: "Tìm theo chiều rộng", en: "Breadth-first search", definition: "Thăm các đỉnh gần trước, xa sau, dùng hàng đợi." },
+    { id: "dfs", vi: "Tìm theo chiều sâu", en: "Depth-first search", definition: "Đi sâu theo một hướng tới khi hết đường mới quay lui, dùng ngăn xếp." },
+    { id: "mang-hai-chieu", vi: "Mảng hai chiều", en: "2D array", definition: "Mảng mà mỗi phần tử được xác định bằng chỉ số hàng và chỉ số cột." }
+  ]
+};
+
+Lesson.mount({
+  id: "do-thi", root: "../../", algorithms: ALGORITHMS, fallback: FALLBACK, render: HINH,
+  parseInput, randomInput, onCanvasClick, exampleLabel: "Ví dụ mẫu",
+  formatInput: (M) => M.map((r) => r.join("")).join(" / "),
+  inputLabel: "Mê cung (0 = đi được, 1 = tường; bấm vào hình để đổi ô):",
+  legend: (algo) => [["idle", "Chưa thăm"], ["cmp", "Đang xét u"], ["swap", algo.id === "bfs" ? "Đang chờ trong Q" : "Đang nằm trong S"], algo.id === "bfs" ? ["water", "Đã xét xong"] : ["done", "Ngõ cụt, đã quay lui"], ["way", "Đường đi"]]
+});
+</script>
+</body>
+</html>

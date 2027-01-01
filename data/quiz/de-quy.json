@@ -1,0 +1,111 @@
+{
+  "module": "de-quy",
+  "questions": [
+    {
+      "id": "de-quy-01",
+      "algorithm": "giai-thua",
+      "level": "nhan-biet",
+      "question": "Trường hợp cơ sở của hàm giai thừa GT(n) trong bài là gì?",
+      "options": [
+        "n = 0, trả về 1",
+        "n = 0, trả về 0",
+        "n = 1, trả về n × GT(0)",
+        "Không có trường hợp cơ sở"
+      ],
+      "answer": 0,
+      "explain": "GT(0) trả về 1 ngay mà không gọi tiếp, nên các lời gọi dừng lại ở đó."
+    },
+    {
+      "id": "de-quy-02",
+      "algorithm": "giai-thua",
+      "level": "thong-hieu",
+      "question": "Tính GT(4) thì hàm GT được gọi tất cả bao nhiêu lần?",
+      "options": ["4", "5", "3", "24"],
+      "answer": 1,
+      "explain": "Các lời gọi là GT(4), GT(3), GT(2), GT(1), GT(0): tổng cộng 5 lần."
+    },
+    {
+      "id": "de-quy-03",
+      "algorithm": "giai-thua",
+      "level": "van-dung",
+      "question": "Nếu xoá dòng kiểm tra n = 0 thì điều gì xảy ra khi gọi giai_thua(3)?",
+      "options": [
+        "Hàm gọi mãi GT(−1), GT(−2), ... tới khi Python báo lỗi",
+        "Hàm vẫn trả về 6",
+        "Hàm trả về 0",
+        "Hàm dừng ở GT(1)"
+      ],
+      "answer": 0,
+      "explain": "Không còn trường hợp cơ sở thì không có gì chặn các lời gọi, ngăn xếp lời gọi đầy và chương trình báo lỗi."
+    },
+    {
+      "id": "de-quy-04",
+      "algorithm": "fibonacci",
+      "level": "nhan-biet",
+      "question": "Với F(0) = 0 và F(1) = 1, giá trị F(6) bằng bao nhiêu?",
+      "options": ["5", "6", "8", "13"],
+      "answer": 2,
+      "explain": "Dãy là 0, 1, 1, 2, 3, 5, 8 nên F(6) = 8."
+    },
+    {
+      "id": "de-quy-05",
+      "algorithm": "fibonacci",
+      "level": "thong-hieu",
+      "question": "Vì sao tính Fibonacci bằng đệ quy như trong bài lại chậm khi n lớn?",
+      "options": [
+        "Nhiều giá trị F(k) bị tính lại nhiều lần",
+        "Vì phép cộng tốn nhiều thời gian",
+        "Vì hàm không có trường hợp cơ sở",
+        "Vì phải sắp xếp dãy trước"
+      ],
+      "answer": 0,
+      "explain": "Ví dụ khi tính F(4), F(2) được tính 2 lần. Khi n tăng, số lần tính lại tăng rất nhanh."
+    },
+    {
+      "id": "de-quy-06",
+      "algorithm": "fibonacci",
+      "level": "van-dung",
+      "question": "Tính F(4) theo mã giả trong bài cần bao nhiêu lần gọi hàm, kể cả lần gọi đầu tiên?",
+      "options": ["4", "5", "8", "9"],
+      "answer": 3,
+      "explain": "F(4) gọi F(3) với 5 lần gọi và F(2) với 3 lần gọi, cộng chính nó là 9."
+    },
+    {
+      "id": "de-quy-07",
+      "algorithm": "ha-noi",
+      "level": "nhan-biet",
+      "question": "Trong bài toán Tháp Hà Nội, thao tác nào không được phép?",
+      "options": [
+        "Chuyển một đĩa sang cọc trống",
+        "Đặt đĩa lớn lên trên đĩa nhỏ",
+        "Đặt đĩa nhỏ lên trên đĩa lớn",
+        "Dùng cọc trung gian"
+      ],
+      "answer": 1,
+      "explain": "Mỗi lần chỉ chuyển một đĩa và đĩa lớn không bao giờ nằm trên đĩa nhỏ."
+    },
+    {
+      "id": "de-quy-08",
+      "algorithm": "ha-noi",
+      "level": "thong-hieu",
+      "question": "Trong HN(n, A, B, C), lời gọi HN(n−1, A, C, B) dùng để làm gì?",
+      "options": [
+        "Dời n − 1 đĩa nhỏ từ A sang B để lấy được đĩa lớn nhất",
+        "Dời đĩa lớn nhất từ A sang C",
+        "Dời n − 1 đĩa nhỏ từ B sang C",
+        "Dời tất cả n đĩa từ A sang B"
+      ],
+      "answer": 0,
+      "explain": "Tham số thứ hai là cọc lấy, tham số cuối là cọc đặt: n − 1 đĩa đi từ A sang B, dùng C làm trung gian."
+    },
+    {
+      "id": "de-quy-09",
+      "algorithm": "ha-noi",
+      "level": "van-dung",
+      "question": "Cần ít nhất bao nhiêu lần chuyển để dời 4 đĩa từ cọc A sang cọc C?",
+      "options": ["7", "8", "15", "16"],
+      "answer": 2,
+      "explain": "Số lần chuyển là 2⁴ − 1 = 15."
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "de-quy",
+  "title": "Đệ quy",
+  "order": 4,
+  "level": "nen-co",
+  "sgk": "Chuyên đề học tập Tin học",
+  "intro": "Đệ quy là cách giải bài toán bằng một hàm gọi lại chính nó với dữ liệu nhỏ hơn, cho tới khi gặp trường hợp đơn giản trả lời được ngay. Trong lúc chờ kết quả, các lời gọi chưa xong được máy tính xếp vào ngăn xếp lời gọi.",
+  "defaultInput": 4,
+  "inputRule": { "minValue": 1, "maxValue": 6 },
+  "algorithms": [
+    {
+      "id": "giai-thua",
+      "name": "Giai thừa",
+      "defaultInput": 4,
+      "pseudocode": ["GT(n):", "  nếu n = 0: trả về 1", "  trả về n × GT(n−1)"],
+      "python": [
+        "def giai_thua(n):",
+        "    if n == 0:",
+        "        return 1",
+        "    return n * giai_thua(n - 1)"
+      ],
+      "complexity": "Gọi hàm n + 1 lần, độ phức tạp O(n). Ngăn xếp lời gọi cao nhất là n + 1 tầng.",
+      "counterLabels": { "cmp": "Số lần gọi hàm" },
+      "theory": {
+        "what": "Giai thừa của n, viết là n!, bằng tích các số từ 1 đến n. Vì n! = n × (n−1)! nên tính được bằng đệ quy: muốn biết `GT(n)` thì tính `GT(n−1)` trước, dừng lại ở `GT(0) = 1`.",
+        "idea": "Giống hỏi chuyền trong một hàng người: mỗi người hỏi người sau, người cuối trả lời, rồi câu trả lời được chuyền ngược lên.",
+        "tags": ["Trường hợp cơ sở: n = 0", "Ngăn xếp lời gọi", "O(n)"],
+        "steps": [
+          "Nếu `n = 0` thì trả về 1 ngay, đây là trường hợp cơ sở.",
+          "Nếu `n > 0` thì gọi `GT(n−1)` và chờ kết quả.",
+          "Lời gọi mới được đặt lên đỉnh ngăn xếp lời gọi.",
+          "Lời gọi con trả kết quả thì nhân với `n` rồi trả về cho lời gọi trước đó."
+        ]
+      },
+      "practice": {
+        "fn": "giai_thua",
+        "task": "Viết hàm đệ quy `giai_thua(n)` trả về n! với `n` là số nguyên không âm. Không dùng vòng lặp.",
+        "example": "giai_thua(4) → 24",
+        "starter": [
+          "def giai_thua(n):",
+          "    # Trường hợp cơ sở: n == 0",
+          "",
+          "    # Trường hợp còn lại: gọi lại giai_thua(n - 1)",
+          "",
+          "    return 0"
+        ],
+        "hint": "Nếu `n == 0` thì `return 1`. Các trường hợp còn lại `return n * giai_thua(n - 1)`.",
+        "forbid": ["for ", "while ", "math"],
+        "tests": [
+          { "args": [4], "expect": 24 },
+          { "args": [0], "expect": 1 },
+          { "args": [1], "expect": 1 },
+          { "args": [2], "expect": 2 },
+          { "args": [3], "expect": 6 },
+          { "args": [5], "expect": 120 },
+          { "args": [7], "expect": 5040 },
+          { "args": [10], "expect": 3628800 }
+        ]
+      }
+    },
+    {
+      "id": "fibonacci",
+      "name": "Dãy Fibonacci",
+      "defaultInput": 4,
+      "pseudocode": ["F(n):", "  nếu n ≤ 1: trả về n", "  trả về F(n−1) + F(n−2)"],
+      "python": [
+        "def fibonacci(n):",
+        "    if n <= 1:",
+        "        return n",
+        "    return fibonacci(n - 1) + fibonacci(n - 2)"
+      ],
+      "complexity": "Mỗi lời gọi sinh ra hai lời gọi con nên số lần gọi hàm tăng rất nhanh theo n (cấp số mũ). Dùng vòng lặp hoặc lưu lại kết quả đã tính thì chỉ cần O(n).",
+      "counterLabels": { "cmp": "Số lần gọi hàm" },
+      "theory": {
+        "what": "Dãy Fibonacci là 0, 1, 1, 2, 3, 5, 8, ...: từ số thứ ba trở đi, mỗi số bằng tổng hai số đứng trước. Hàm `F(n)` gọi lại chính nó hai lần nên các lời gọi tạo thành một cây.",
+        "idea": "Giống hỏi bài hai bạn: muốn trả lời F(4) phải hỏi F(3) và F(2), mà F(3) lại hỏi F(2) thêm một lần nữa.",
+        "tags": ["Hai lời gọi đệ quy", "Cây lời gọi", "Có phần bị tính lại"],
+        "steps": [
+          "Nếu `n ≤ 1` thì trả về `n`, vì F(0) = 0 và F(1) = 1.",
+          "Gọi `F(n−1)` và chờ tới khi có kết quả.",
+          "Gọi tiếp `F(n−2)` và chờ kết quả.",
+          "Cộng hai kết quả rồi trả về."
+        ]
+      },
+      "practice": {
+        "fn": "fibonacci",
+        "task": "Viết hàm đệ quy `fibonacci(n)` trả về số Fibonacci thứ `n`, với F(0) = 0 và F(1) = 1. Không dùng vòng lặp.",
+        "example": "fibonacci(4) → 3",
+        "starter": [
+          "def fibonacci(n):",
+          "    # Trường hợp cơ sở: n <= 1",
+          "",
+          "    # Trường hợp còn lại: cộng hai lời gọi",
+          "",
+          "    return 0"
+        ],
+        "hint": "Nếu `n <= 1` thì `return n`. Các trường hợp còn lại `return fibonacci(n - 1) + fibonacci(n - 2)`.",
+        "forbid": ["for ", "while "],
+        "tests": [
+          { "args": [4], "expect": 3 },
+          { "args": [0], "expect": 0 },
+          { "args": [1], "expect": 1 },
+          { "args": [2], "expect": 1 },
+          { "args": [3], "expect": 2 },
+          { "args": [6], "expect": 8 },
+          { "args": [10], "expect": 55 },
+          { "args": [15], "expect": 610 }
+        ]
+      }
+    },
+    {
+      "id": "ha-noi",
+      "name": "Tháp Hà Nội",
+      "defaultInput": 3,
+      "pseudocode": [
+        "HN(n, A, B, C):   (chuyển n đĩa từ A sang C)",
+        "  nếu n = 1: chuyển đĩa 1 từ A sang C, quay về",
+        "  HN(n−1, A, C, B)",
+        "  chuyển đĩa n từ A sang C",
+        "  HN(n−1, B, A, C)"
+      ],
+      "python": [
+        "def HN(n, a, b, c):",
+        "    if n == 1:",
+        "        print(a, \"->\", c)",
+        "        return",
+        "    HN(n - 1, a, c, b)",
+        "    print(a, \"->\", c)",
+        "    HN(n - 1, b, a, c)"
+      ],
+      "complexity": "Cần 2ⁿ − 1 lần chuyển đĩa, độ phức tạp O(2ⁿ). Thêm một đĩa thì số lần chuyển tăng khoảng gấp đôi.",
+      "counterLabels": { "cmp": "Số lần gọi hàm", "sw": "Số lần chuyển đĩa" },
+      "theory": {
+        "what": "Có ba cọc A, B, C và n đĩa xếp lớn dưới nhỏ trên ở cọc A. Cần chuyển hết sang cọc C, mỗi lần chuyển một đĩa và không đặt đĩa lớn lên đĩa nhỏ. `HN(n, A, B, C)` nghĩa là chuyển n đĩa từ A sang C, dùng B làm trung gian.",
+        "idea": "Muốn lấy đĩa to nhất ở dưới cùng thì phải dời cả chồng nhỏ phía trên sang chỗ khác, mà dời chồng nhỏ lại đúng là bài toán cũ với ít đĩa hơn.",
+        "tags": ["Hai lời gọi đệ quy", "2ⁿ − 1 lần chuyển"],
+        "steps": [
+          "Nếu `n = 1` thì chuyển thẳng đĩa đó từ A sang C.",
+          "Chuyển `n − 1` đĩa nhỏ từ A sang B, dùng C làm trung gian.",
+          "Chuyển đĩa lớn nhất từ A sang C.",
+          "Chuyển `n − 1` đĩa nhỏ từ B sang C, dùng A làm trung gian."
+        ]
+      },
+      "practice": {
+        "fn": "ha_noi",
+        "task": "Viết hàm đệ quy `ha_noi(n, a, b, c)` trả về danh sách các lần chuyển để đưa `n` đĩa từ cọc `a` sang cọc `c`, dùng `b` làm trung gian. Mỗi lần chuyển ghi là `[cọc lấy, cọc đặt]`. Không dùng vòng lặp.",
+        "example": "ha_noi(2, \"A\", \"B\", \"C\") → [[\"A\", \"B\"], [\"A\", \"C\"], [\"B\", \"C\"]]",
+        "starter": [
+          "def ha_noi(n, a, b, c):",
+          "    if n == 1:",
+          "        return [[a, c]]",
+          "    # Nối ba phần: n - 1 đĩa sang b, đĩa lớn sang c, n - 1 đĩa sang c",
+          "",
+          "    return []"
+        ],
+        "hint": "Nối ba danh sách bằng dấu `+`: `ha_noi(n - 1, a, c, b) + [[a, c]] + ha_noi(n - 1, b, a, c)`.",
+        "forbid": ["for ", "while "],
+        "tests": [
+          { "args": [2, "A", "B", "C"], "expect": [["A", "B"], ["A", "C"], ["B", "C"]] },
+          { "args": [1, "A", "B", "C"], "expect": [["A", "C"]] },
+          { "args": [3, "A", "B", "C"], "expect": [["A", "C"], ["A", "B"], ["C", "B"], ["A", "C"], ["B", "A"], ["B", "C"], ["A", "C"]] },
+          { "args": [1, "B", "A", "C"], "expect": [["B", "C"]] },
+          { "args": [2, "C", "B", "A"], "expect": [["C", "B"], ["C", "A"], ["B", "A"]] },
+          { "args": [3, "A", "C", "B"], "expect": [["A", "B"], ["A", "C"], ["B", "C"], ["A", "B"], ["C", "A"], ["C", "B"], ["A", "B"]] },
+          { "args": [4, "A", "B", "C"], "expect": [["A", "B"], ["A", "C"], ["B", "C"], ["A", "B"], ["C", "A"], ["C", "B"], ["A", "B"], ["A", "C"], ["B", "C"], ["B", "A"], ["C", "A"], ["B", "C"], ["A", "B"], ["A", "C"], ["B", "C"]] },
+          { "args": [2, "B", "C", "A"], "expect": [["B", "C"], ["B", "A"], ["C", "A"]] }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    "de-quy",
+    "truong-hop-co-so",
+    "loi-goi-ham",
+    "ngan-xep-loi-goi"
+  ]
+}
