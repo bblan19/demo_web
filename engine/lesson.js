@@ -1,7 +1,7 @@
 /* engine/lesson.js: khung trang học dùng chung cho 9 bài.
  *
  * Khung dựng toàn bộ trang học: thanh trên, lộ trình 9 bài, tab chọn thuật toán, hình mô phỏng,
- * khung code 2 tab (Mã giả | Python), câu giải thích, bảng biến, thanh điều khiển, ô nhập dữ liệu,
+ * hàng nút điều khiển, câu giải thích, khung code 2 tab (Mã giả | Python), bảng biến, ô nhập dữ liệu,
  * mục "Xem thêm", câu hỏi củng cố và bảng thuật ngữ. Mỗi bài chỉ cần viết hàm sinh bước.
  *
  * Nội dung bài đọc từ data/ (theo docs/dinh-dang-du-lieu.md):
@@ -130,45 +130,43 @@ ${global.Khung ? "" : `<header class="topbar">
     <div class="card theory" id="theory" hidden></div>
 
     <div class="pair">
-      <div class="card stage">
-        <canvas id="cv" ${global.RenderRobot ? 'class="robot" ' : ""}role="img" aria-label="Hình mô phỏng"></canvas>
-        <div class="legend" id="legend" aria-label="Chú thích màu"></div>
-        <div class="ml" id="ml" aria-hidden="true"></div>
-      </div>
-      <div class="card" id="codeCard">
-        <div class="code-head">
-          <h2>Thuật toán</h2>
-          <div class="code-tabs" role="tablist" aria-label="Cách viết thuật toán">
-            <button type="button" role="tab" data-view="pseudo" aria-selected="true">Mã giả</button>
-            <button type="button" role="tab" data-view="python" aria-selected="false">Python</button>
-          </div>
-          <button class="collapse-btn" type="button" data-target="codeCard">Thu gọn</button>
+      <div class="col">
+        <div class="card stage">
+          <canvas id="cv" ${global.RenderRobot ? 'class="robot" ' : ""}role="img" aria-label="Hình mô phỏng"></canvas>
+          <div class="legend" id="legend" aria-label="Chú thích màu"></div>
+          <div class="ml" id="ml" aria-hidden="true"></div>
         </div>
-        <ol class="code" id="code"></ol>
+        <div class="card controls">
+          <button id="btnReset" type="button" title="Làm lại (R)">↺ Làm lại</button>
+          <button id="btnBack" type="button" title="Lùi 1 bước (←)">◀ Lùi</button>
+          <button id="btnPlay" type="button" class="primary" title="Phát / Tạm dừng (Space)">▶ Phát</button>
+          <button id="btnNext" type="button" title="Tới 1 bước (→)">Tới ▶</button>
+          <label class="speed">Tốc độ
+            <input id="speed" type="range" min="1" max="5" value="3" aria-label="Tốc độ mô phỏng">
+            <output id="speedOut" for="speed">1×</output>
+          </label>
+        </div>
+        <div class="card explain">
+          <span class="stepno" id="stepNo">Bước 1/1</span>
+          <p id="explain" aria-live="polite"></p>
+        </div>
       </div>
-    </div>
-
-    <div class="pair" style="align-items:start">
-      <div class="card explain">
-        <span class="stepno" id="stepNo">Bước 1/1</span>
-        <p id="explain" aria-live="polite"></p>
-      </div>
-      <div class="card" id="varCard">
-        <h2>Bảng biến <button class="collapse-btn" type="button" data-target="varCard">Thu gọn</button></h2>
-        <table class="vars" id="vars"></table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="controls">
-        <button id="btnReset" type="button" title="Làm lại (R)">↺ Làm lại</button>
-        <button id="btnBack" type="button" title="Lùi 1 bước (←)">◀ Lùi</button>
-        <button id="btnPlay" type="button" class="primary" title="Phát / Tạm dừng (Space)">▶ Phát</button>
-        <button id="btnNext" type="button" title="Tới 1 bước (→)">Tới ▶</button>
-        <label class="speed">Tốc độ
-          <input id="speed" type="range" min="1" max="5" value="3" aria-label="Tốc độ mô phỏng">
-          <output id="speedOut" for="speed">1×</output>
-        </label>
+      <div class="col">
+        <div class="card" id="codeCard">
+          <div class="code-head">
+            <h2>Thuật toán</h2>
+            <div class="code-tabs" role="tablist" aria-label="Cách viết thuật toán">
+              <button type="button" role="tab" data-view="pseudo" aria-selected="true">Mã giả</button>
+              <button type="button" role="tab" data-view="python" aria-selected="false">Python</button>
+            </div>
+            <button class="collapse-btn" type="button" data-target="codeCard">Thu gọn</button>
+          </div>
+          <ol class="code" id="code"></ol>
+        </div>
+        <div class="card" id="varCard">
+          <h2>Bảng biến <button class="collapse-btn" type="button" data-target="varCard">Thu gọn</button></h2>
+          <table class="vars" id="vars"></table>
+        </div>
       </div>
     </div>
 
