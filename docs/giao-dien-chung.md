@@ -84,6 +84,8 @@ Khung.mount({
 
 ## Nút điều khiển mô phỏng
 
+Hàng nút nằm ngay dưới hình, trên câu giải thích, để vừa bấm vừa thấy hình chạy. Màn hình hẹp thì bốn nút vẫn nằm một hàng, thanh tốc độ ở hàng dưới.
+
 | Nút | Màu |
 | --- | --- |
 | Làm lại | Nền xanh chanh nhạt |

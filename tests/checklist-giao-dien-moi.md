@@ -46,6 +46,7 @@ Thiết bị cần thử: máy tính (Chrome và một trình duyệt khác) và
 | C12 | Bấm Ngẫu nhiên | Dữ liệu mới, hình vẽ lại đúng số phần tử | | | |
 | C13 | Chế độ trình chiếu | Ẩn lộ trình, chữ to hơn; bấm lại thì thoát | | | |
 | C14 | Điện thoại: khung code nằm dưới | Ngay dưới hình có một dòng hiện câu lệnh đang chạy | | | |
+| C15 | Điện thoại và laptop: bấm Phát, rồi bấm Tới nhiều lần | Hàng nút nằm ngay dưới hình, bấm nút vẫn thấy hình chạy mà không phải cuộn; bấm Tới liên tục thì hàng nút đứng yên | | | |
 
 ## C2. Sáu bài nâng cao
 
