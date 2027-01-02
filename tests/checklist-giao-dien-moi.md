@@ -8,7 +8,8 @@ Thiết bị cần thử: máy tính (Chrome và một trình duyệt khác) và
 
 | Mã | Thao tác | Kết quả mong đợi | Máy tính | Điện thoại |
 | --- | --- | --- | --- | --- |
-| A1 | Mở trang chủ | Thanh điều hướng màu xanh rêu, có logo, Trang chủ, Cách học, Lộ trình, nút mặt trăng, nút Đăng nhập màu xanh chanh | | |
+| A1 | Mở trang chủ | Thanh điều hướng màu xanh rêu, có logo, Trang chủ, Cách học, Lộ trình, nút mặt trăng, nút Đăng nhập màu xanh chanh |**Đạt** 
+(tên logo chỉnh sau khi hoàn chỉnh web)| |
 | A2 | Bấm Cách học, Lộ trình trên thanh | Trang cuộn tới đúng mục, mục không bị thanh che mất tiêu đề | | |
 | A3 | Bấm nút mặt trăng | Cả trang chuyển sang nền tối, nút đổi thành mặt trời; bấm lần nữa thì về sáng | | |
 | A4 | Chọn chế độ tối rồi mở một bài học khác | Bài học vẫn ở chế độ tối (web nhớ lựa chọn) | | |
